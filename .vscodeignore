@@ -24,5 +24,11 @@ coverage/**
 .vscode-test/**
 rigour.yml
 sonar-project.properties
+# Outillage de publication (Open VSX) : utile au depot, inutile a l'utilisateur.
+scripts/**
+# Regles de formatage du depot : elles n'ont de sens que pour le developpement.
+.prettierrc
+.prettierignore
+.editorconfig
 *.vsix
 **/*.log
