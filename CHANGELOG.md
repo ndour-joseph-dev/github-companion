@@ -23,6 +23,18 @@ identifiable, et l'extension peut être installée depuis un `.vsix` ou publiée
   l'extension et le fichier `LICENSE` ne peuvent plus diverger.
 - `README.md` : section **Licence** (ce qui est autorisé, et la seule
   obligation à respecter).
+- Ouverture à **Open VSX** (VSCodium, Gitpod, Theia — les IDE sans accès au
+  Marketplace Microsoft) : le même paquet est destiné aux deux registres, par
+  l'interface du registre (bouton **Publish Extension**, rien à installer) ou
+  par `npm run publish:ovsx` pour enchaîner les versions. Le jeton n'existe que
+  dans l'environnement, jamais dans le dépôt.
+- `README.md` : ce que fait — et ne fait **pas** — le **push** est désormais
+  écrit noir sur blanc. Aucun `fetch` n'est lancé avant l'envoi : le nombre de
+  commits distants vient du dernier **Vérifier les mises à jour** (même dépôt,
+  même commit, moins de 10 minutes), à défaut de la référence `origin/*` du
+  dernier `fetch`. Si le cloud a avancé entre-temps, le refus _non-fast-forward_
+  du serveur protège — rien n'est écrasé — et l'avertissement de retard ne peut
+  pas se déclencher en **Sync auto**, ce qui est maintenant dit.
 
 ### Interne
 
@@ -30,6 +42,15 @@ identifiable, et l'extension peut être installée depuis un `.vsix` ou publiée
   plus la MIT, clause d'attribution supprimée ou restriction « non commerciale »
   ajoutée, titulaire différent de l'auteur déclaré, licence retirée du paquet
   par `.vscodeignore` — chacun de ces cas fait échouer la suite.
+- `test/t/remoteCache.js` verrouille les affirmations du README sur le push :
+  les retirer (ou réintroduire un `fetch` implicite non documenté) fait échouer
+  la suite.
+- Nouvelle suite `test/t/publish.js` : publisher qui n'est pas un namespace
+  valide, version mal formée, icône absente ou qui n'est pas un PNG, dossier
+  d'exécution retiré du paquet, jeton figé dans le script de publication,
+  namespace recopié au lieu d'être lu dans le manifeste, publication par
+  l'interface retirée de la documentation — chacun de ces cas fait échouer la
+  suite.
 
 ## [0.0.14] - 2026-10-15
 

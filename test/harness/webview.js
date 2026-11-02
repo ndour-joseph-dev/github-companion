@@ -30,7 +30,7 @@ function linksIn(html, selector) {
       },
       click(ev) {
         if (handlers.click) handlers.click(ev);
-      }
+      },
     });
   }
   return out;
@@ -73,7 +73,7 @@ function makeElement(id, classes, attrs) {
         if (on) classSet.add(c);
         else classSet.delete(c);
         return on;
-      }
+      },
     },
     get classes() {
       return [...classSet];
@@ -105,7 +105,7 @@ function makeElement(id, classes, attrs) {
     },
     links(selector) {
       return theLinks(el, linkCache, selector || '.status-link');
-    }
+    },
   };
   return el;
 }
@@ -120,8 +120,13 @@ function liChildren(el, cache) {
   while ((m = re.exec(String(el.innerHTML || '')))) {
     const attrs = {};
     for (const a of m[1].matchAll(/([a-zA-Z-]+)="([^"]*)"/g)) attrs[a[1]] = a[2];
-    const child = makeElement(attrs.id || 'option-' + out.length,
-      String(attrs.class || '').split(/\s+/).filter(Boolean), attrs);
+    const child = makeElement(
+      attrs.id || 'option-' + out.length,
+      String(attrs.class || '')
+        .split(/\s+/)
+        .filter(Boolean),
+      attrs
+    );
     child.dataset = { id: attrs['data-id'] };
     child.parentElement = el;
     out.push(child);
@@ -145,7 +150,9 @@ function wiredIds() {
   const ids = new Set();
   for (const file of SCRIPTS) {
     const src = fs.readFileSync(path.join(MEDIA, file), 'utf8');
-    for (const m of src.matchAll(/getElementById\('([^']+)'\)/g)) ids.add(m[1]);
+    // Les deux styles de guillemets : un reformatage du panneau ne doit pas vider
+    // cette liste en silence (les contrôles d'ids passeraient alors à vide).
+    for (const m of src.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)) ids.add(m[1]);
   }
   return [...ids];
 }
@@ -177,8 +184,6 @@ function htmlAttrs() {
 /** État initial du DOM lu une seule fois dans media/panel.html. */
 const INITIAL_ATTRS = htmlAttrs();
 
-
-
 /**
  * Charge le panneau dans un DOM simulé.
  * Toutes les méthodes renvoient { ok, error } : une exception du panneau fait
@@ -202,8 +207,16 @@ function boot(options) {
         // L'élément naît avec les attributs du HTML réel : `hidden`,
         // `aria-expanded="false"`, classes de départ… comme dans le panneau.
         const attrs = INITIAL_ATTRS[key] || {};
-        elements.set(key, makeElement(key,
-          String(attrs.class || '').split(/\s+/).filter(Boolean), attrs));
+        elements.set(
+          key,
+          makeElement(
+            key,
+            String(attrs.class || '')
+              .split(/\s+/)
+              .filter(Boolean),
+            attrs
+          )
+        );
       }
       return elements.get(key);
     },
@@ -212,7 +225,7 @@ function boot(options) {
     },
     querySelectorAll() {
       return [];
-    }
+    },
   };
   const viewOrigin = opts.origin || 'vscode-webview://test';
   const win = {
@@ -221,7 +234,7 @@ function boot(options) {
     },
     // Origine de la vue : VS Code y sert le panneau ET envoie ses messages
     // (« vscode-webview://<uuid> » au bureau). Le panneau compare les deux.
-    location: { origin: viewOrigin, href: viewOrigin + '/panel.html' }
+    location: { origin: viewOrigin, href: viewOrigin + '/panel.html' },
   };
   // VS Code réassigne « window.parent = window » dans le cadre interne (script
   // « _vscodeApiScript » injecté en tête du panneau) : le host ne doit donc PAS être
@@ -244,7 +257,7 @@ function boot(options) {
       },
       error(...args) {
         warns.push(args.map(String).join(' '));
-      }
+      },
     },
     window: win,
     location: win.location,
@@ -261,16 +274,17 @@ function boot(options) {
     acquireVsCodeApi: () => ({
       postMessage: (msg) => posted.push(msg),
       getState: () => state,
-      setState: (patch) => Object.assign(state, patch)
-    })
+      setState: (patch) => Object.assign(state, patch),
+    }),
   };
   const ctx = vm.createContext(sandbox);
   for (const file of SCRIPTS) {
     try {
       // Chemin absolu : la couverture (V8) doit pouvoir rattacher le script au
       // fichier réel de media/ (le panneau est exécuté, pas seulement lu).
-      vm.runInContext(fs.readFileSync(path.join(MEDIA, file), 'utf8'), ctx,
-        { filename: path.join(MEDIA, file) });
+      vm.runInContext(fs.readFileSync(path.join(MEDIA, file), 'utf8'), ctx, {
+        filename: path.join(MEDIA, file),
+      });
     } catch (error) {
       errors.push({ file, error });
     }
@@ -306,8 +320,11 @@ function boot(options) {
      * le shell de VS Code (donc jamais « window.parent », voir plus haut).
      */
     message: (data, extra) =>
-      dispatch(listeners.window, 'message',
-        Object.assign({ data, origin: win.location.origin, source: hostWindow }, extra || {})),
+      dispatch(
+        listeners.window,
+        'message',
+        Object.assign({ data, origin: win.location.origin, source: hostWindow }, extra || {})
+      ),
     /** Panneau (re)chargé : les scripts finissent de s'installer. */
     domReady: () => dispatch(listeners.window, 'DOMContentLoaded', {}),
     /** Vue masquée (true) ou réaffichée (false). */
@@ -338,7 +355,7 @@ function boot(options) {
         return { ok: false, error: new Error(`aucun gestionnaire ${prop} sur #${id}`) };
       }
       return attempt(fn, event || {});
-    }
+    },
   };
 }
 

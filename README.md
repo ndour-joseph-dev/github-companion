@@ -21,19 +21,24 @@ toggle **Sync auto**.
   « Rien à pousser » n'est annoncé que si le cloud porte **déjà** le commit local :
   un dépôt GitHub neuf et vide reçoit donc toujours son premier push, même si le
   dossier était auparavant relié à un autre dépôt.
+  Le push n'interroge pas le cloud avant d'envoyer : le nombre de commits distants
+  en attente vient du dernier **Vérifier les mises à jour** (même dépôt, même
+  commit, moins de 10 minutes), sinon de la référence `origin/*` récupérée au
+  dernier `fetch`. Si le cloud a avancé entre-temps, c'est le refus
+  _non-fast-forward_ de git qui protège : rien n'est écrasé, et l'écart est dit.
 - **Mettre à jour** : `git pull` des commits distants — bouton placé **sous**
   **Vérifier les mises à jour** (`git fetch` seul, aucun fichier local modifié),
-  en haut du panneau, sous le titre *Mises à jour*.
+  en haut du panneau, sous le titre _Mises à jour_.
 
 ## Le panneau
 
 Trois zones, dans l'ordre : les **comptes** (sélecteur, puis rangée d'actions sous le titre
-*Gestion des comptes*), l'**état** du dépôt, puis les **actions** groupées par titre.
+_Gestion des comptes_), l'**état** du dépôt, puis les **actions** groupées par titre.
 Aucun bouton n'est étiré : chacun se limite à la largeur de son libellé et de son icône, et
 chaque rangée passe à la ligne si le panneau est étroit — rien n'est tronqué. Sous le titre
-*Mises à jour*, les deux actions de synchronisation sont **empilées** : **Vérifier les mises
+_Mises à jour_, les deux actions de synchronisation sont **empilées** : **Vérifier les mises
 à jour** d'abord, **Mettre à jour** juste en dessous, chacune avec sa commande et son
-explication. Le verdict de « Vérifier » (commits distants, *à récupérer*) n'est **pas
+explication. Le verdict de « Vérifier » (commits distants, _à récupérer_) n'est **pas
 éternel** : il n'est réaffiché que tant qu'il décrit le **même dépôt** et le **même
 commit local**, et il n'est jamais repris passé **10 minutes** — un dépôt changé
 (supprimé puis recréé, remote renommé) ou un commit local depuis la vérification
@@ -48,7 +53,7 @@ remet le compteur à zéro au lieu d'afficher l'état d'avant.
   et le dépôt du dossier ouvert y est signalé.
 - **La liste des dépôts est une photo datée de GitHub**, pas une certitude :
   réinterrogée automatiquement dès qu'elle a plus de **5 minutes**, jamais deux fois
-  d'affilée pour un même compte. Le bouton **Rafraîchir** (à côté de *Ajouter un token*)
+  d'affilée pour un même compte. Le bouton **Rafraîchir** (à côté de _Ajouter un token_)
   force la question immédiatement : un dépôt **créé ou supprimé** sur GitHub disparaît de
   l'état au premier rafraîchissement, sans fermer ni rouvrir l'éditeur. Si GitHub ne
   répond pas, la liste connue est **conservée** et c'est **dit** — jamais de liste vide qui
@@ -108,7 +113,7 @@ remet le compteur à zéro au lieu d'afficher l'état d'avant.
   exact** et propose de le **régénérer** (aucune valeur secrète n'est jamais affichée).
 - **Avertissement d'interception** : si un identifiant devait malgré tout atteindre un
   point d'affichage, il est nettoyé **et** tu reçois un avertissement transparent ; le
-  journal de sécurité indique *où* et *quel type* de secret, jamais la valeur.
+  journal de sécurité indique _où_ et _quel type_ de secret, jamais la valeur.
 
 ## Garde-fous : ne jamais casser ton projet
 
@@ -136,16 +141,19 @@ code (vérifié par un test automatisé).
 
 ## Commandes de la palette (sécurité & transparence)
 
-| Commande | Rôle |
-|----------|------|
-| `GitHub Companion: Rafraîchir les dépôts du compte` | Réinterroge GitHub : dépôts créés ou supprimés depuis le dernier chargement (bouton **Rafraîchir** du panneau) |
-| `GitHub Companion: Auditer la sécurité du token (fuites)` | Cherche le token dans les fichiers, l'environnement et les réglages, puis affiche le détail |
-| `GitHub Companion: Historique des actions (annuler un commit)` | Journal de ce que l'extension a exécuté + annulation du dernier commit |
+| Commande                                                       | Rôle                                                                                                           |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `GitHub Companion: Rafraîchir les dépôts du compte`            | Réinterroge GitHub : dépôts créés ou supprimés depuis le dernier chargement (bouton **Rafraîchir** du panneau) |
+| `GitHub Companion: Auditer la sécurité du token (fuites)`      | Cherche le token dans les fichiers, l'environnement et les réglages, puis affiche le détail                    |
+| `GitHub Companion: Historique des actions (annuler un commit)` | Journal de ce que l'extension a exécuté + annulation du dernier commit                                         |
 
 ## Sync auto
 
 Toggle sous le bouton Push. Désactivé par défaut.
-Quand activé : un commit local déclenche immédiatement un push.
+Quand activé : un commit local déclenche immédiatement un push. Ce push ne fait
+pas de `fetch` préalable : l'avertissement « N commits distants à récupérer »
+ne peut donc pas se déclencher en auto-sync. Ce qui reste : le refus
+_non-fast-forward_ du serveur, et la vérification d'après-push.
 
 ## Installation (dev)
 
@@ -172,13 +180,60 @@ verrou anti-opérations concurrentes, la détection d'une fusion/rebase en cours
 la désindexation des fichiers sensibles, l'annulation sûre d'un commit, la
 vérification d'après-push, et l'absence totale de commande destructive.
 
+## Publication
+
+Le même paquet part sur les deux registres — seul le canal change :
+
+- **Marketplace Microsoft** : celui de VS Code, alimenté par `vsce publish` ;
+- **Open VSX** : celui de VSCodium, Gitpod, Theia et des IDE qui n'ont pas accès
+  au Marketplace Microsoft. C'est la version qu'installent la plupart des
+  utilisateurs hors VS Code.
+
+Côté **interface du registre** — le plus direct pour une publication ponctuelle :
+se connecter sur [open-vsx.org](https://open-vsx.org/), cliquer sur le bouton
+**Publish Extension**, choisir le namespace, puis déposer le `.vsix`. Rien à
+installer, et le registre refuse le paquet si le namespace sélectionné n'est pas
+exactement le champ `publisher` du `package.json`.
+
+Côté **ligne de commande** — utile pour enchaîner les versions :
+
+```bash
+# 1. Construire le paquet (les deux registres reçoivent ce même fichier)
+npm run package          # → github-companion-<version>.vsix
+
+# 2. Open VSX — jeton créé sur https://open-vsx.org/user-settings/tokens
+OVSX_TOKEN=<ton-jeton> bash scripts/publish-ovsx.sh
+
+# 3. Marketplace Microsoft — jeton (PAT) créé sur dev.azure.com
+vsce publish -p "$VSCE_PAT"
+```
+
+Le **namespace** Open VSX est le champ `publisher` du `package.json` : aucun nom
+n'est recopié dans le script, une divergence publierait deux extensions
+distinctes au lieu d'une seule sous deux registres. Il se crée une seule fois,
+avant la toute première publication — depuis les réglages du compte, ou en ligne
+de commande :
+
+```bash
+npx --yes ovsx create-namespace joseph-dev -p "$OVSX_TOKEN"
+```
+
+Créer le namespace ne rend pas **propriétaire** pour autant : la fiche reste
+marquée non vérifiée tant que l'ownership n'a pas été réclamé publiquement, par
+une issue _Claim namespace ownership_ sur
+[EclipseFdn/open-vsx.org](https://github.com/EclipseFdn/open-vsx.org/issues/new/choose).
+
+Les jetons ne sont jamais écrits dans un fichier du dépôt : ils viennent de
+l'environnement (`OVSX_TOKEN`, `VSCE_PAT`). Un jeton laissé dans un fichier suivi
+finirait dans le `.vsix`, donc chez tous les utilisateurs.
+
 ## Configuration
 
-| Setting | Défaut | Description |
-|---------|--------|-------------|
-| `githubCompanion.defaultBranch` | `main` | Branche par défaut |
+| Setting                             | Défaut    | Description                   |
+| ----------------------------------- | --------- | ----------------------------- |
+| `githubCompanion.defaultBranch`     | `main`    | Branche par défaut            |
 | `githubCompanion.defaultVisibility` | `private` | Visibilité des nouveaux repos |
-| `githubCompanion.autoSync` | `false` | Commit → push automatique |
+| `githubCompanion.autoSync`          | `false`   | Commit → push automatique     |
 
 ## Licence
 

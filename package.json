@@ -134,7 +134,8 @@
     "watch": "tsc -watch -p ./",
     "test": "bash test/run-all.sh",
     "test:coverage": "GC_COVERAGE=1 bash test/run-all.sh",
-    "package": "vsce package"
+    "package": "vsce package",
+    "publish:ovsx": "bash scripts/publish-ovsx.sh"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
