@@ -15,7 +15,7 @@ export function runInitLocalRepo(): Promise<void> {
 async function initImpl(): Promise<void> {
   const root = getWorkspaceRoot();
   if (!root) {
-    vscode.window.showErrorMessage('Ouvre d\'abord un dossier de projet.');
+    vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
     return;
   }
   const config = vscode.workspace.getConfiguration('githubCompanion');
@@ -57,9 +57,7 @@ async function initImpl(): Promise<void> {
       }
     }
 
-    vscode.window.showInformationMessage(
-      `Repo local initialisé (branche "${defaultBranch}").`
-    );
+    vscode.window.showInformationMessage(`Repo local initialisé (branche "${defaultBranch}").`);
   } catch (err: any) {
     handleError('initialisation locale', err);
   }

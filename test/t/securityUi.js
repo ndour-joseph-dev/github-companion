@@ -38,7 +38,11 @@ const TOKEN = 'ghp_' + 'A'.repeat(30);
   vscode.__reply('warning', 'Régénérer le token');
   sanitize.redact('github_pat_' + 'C'.repeat(25), 'un autre endroit');
   await tick();
-  a.inc(vscode.__state.opened[0], 'github.com/settings/tokens', 'la page de révocation est ouverte');
+  a.inc(
+    vscode.__state.opened[0],
+    'github.com/settings/tokens',
+    'la page de révocation est ouverte'
+  );
   a.eq(vscode.__state.messages.length, 2, 'un second type déclenche sa propre alerte');
 
   // Fuite certaine constatée par l'audit : alerte renforcée
@@ -49,8 +53,8 @@ const TOKEN = 'ghp_' + 'A'.repeat(30);
         surface: 'Dépôt ouvert',
         where: '/projet/.git/config',
         severity: 'critique',
-        kinds: ['ton token actif ghp_…1234']
-      }
+        kinds: ['ton token actif ghp_…1234'],
+      },
     ],
     5
   );

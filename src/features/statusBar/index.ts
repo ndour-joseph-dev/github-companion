@@ -17,31 +17,48 @@ interface View {
 /** Traduit l'état du dépôt en texte + infobulle pour la barre de statut. */
 function describe(s: RepoStatus): View {
   if (s.opLabel) {
-    return { text: `$(warning) ${s.opLabel}`, warn: true,
-      tip: `${s.opLabel} — termine ou annule l'opération avant de synchroniser.` };
+    return {
+      text: `$(warning) ${s.opLabel}`,
+      warn: true,
+      tip: `${s.opLabel} — termine ou annule l'opération avant de synchroniser.`,
+    };
   }
   if (s.conflicts > 0) {
-    return { text: `$(warning) ${s.conflicts} conflit(s)`, warn: true,
-      tip: 'Conflits de merge à résoudre avant toute synchro.' };
+    return {
+      text: `$(warning) ${s.conflicts} conflit(s)`,
+      warn: true,
+      tip: 'Conflits de merge à résoudre avant toute synchro.',
+    };
   }
   if (s.behind > 0) {
-    return { text: `$(cloud-download) ${s.behind} à récupérer`, warn: true,
-      tip: `${s.behind} commit(s) distant(s). Clic : ouvrir le panneau.` };
+    return {
+      text: `$(cloud-download) ${s.behind} à récupérer`,
+      warn: true,
+      tip: `${s.behind} commit(s) distant(s). Clic : ouvrir le panneau.`,
+    };
   }
   if (s.ahead > 0) {
-    return { text: `$(cloud-upload) ${s.ahead} à pousser`,
-      tip: `${s.ahead} commit(s) local(aux) prêt(s) à envoyer.` };
+    return {
+      text: `$(cloud-upload) ${s.ahead} à pousser`,
+      tip: `${s.ahead} commit(s) local(aux) prêt(s) à envoyer.`,
+    };
   }
   if (!s.hasRemote) {
     const dirty = s.modified + s.staged;
-    return { text: '$(github) Sans remote', warn: true,
-      tip: dirty > 0
-        ? `Aucun remote origin (${dirty} fichier(s) modifié(s)). Crée un repo GitHub (étape 2).`
-        : 'Aucun remote origin : crée un repo GitHub (étape 2).' };
+    return {
+      text: '$(github) Sans remote',
+      warn: true,
+      tip:
+        dirty > 0
+          ? `Aucun remote origin (${dirty} fichier(s) modifié(s)). Crée un repo GitHub (étape 2).`
+          : 'Aucun remote origin : crée un repo GitHub (étape 2).',
+    };
   }
   if (s.modified + s.staged > 0) {
-    return { text: `$(pencil) ${s.modified + s.staged} non commité(s)`,
-      tip: 'Modifications en attente de commit.' };
+    return {
+      text: `$(pencil) ${s.modified + s.staged} non commité(s)`,
+      tip: 'Modifications en attente de commit.',
+    };
   }
   return { text: '$(check) À jour', tip: 'Le dépôt est synchronisé avec le cloud.' };
 }

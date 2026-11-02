@@ -1,5 +1,13 @@
 import * as vscode from 'vscode';
-import { Account, readAccounts, writeAccounts, getActiveId, setActiveId, resolveProfile, getLegacyToken } from './store';
+import {
+  Account,
+  readAccounts,
+  writeAccounts,
+  getActiveId,
+  setActiveId,
+  resolveProfile,
+  getLegacyToken,
+} from './store';
 import { ensureMigrated } from './migrate';
 
 /** Tous les comptes enregistrés (migration de l'ancien token incluse). */
@@ -25,10 +33,7 @@ export async function getActiveToken(
 }
 
 /** Ajoute (ou réutilise) un compte, puis le sélectionne. */
-export async function saveToken(
-  context: vscode.ExtensionContext,
-  token: string
-): Promise<Account> {
+export async function saveToken(context: vscode.ExtensionContext, token: string): Promise<Account> {
   const clean = token.trim();
   const accounts = await readAccounts(context);
   const known = accounts.find((a) => a.token === clean);
@@ -46,7 +51,7 @@ export async function saveToken(
     // La liste vient d'être lue : sa date évite une requête inutile à la
     // prochaine ouverture du panneau (undefined = listage non obtenu).
     reposUpdatedAt: p?.repos !== undefined ? Date.now() : undefined,
-    token: clean
+    token: clean,
   };
   await writeAccounts(context, [...accounts, acc]);
   await setActiveId(context, acc.id);

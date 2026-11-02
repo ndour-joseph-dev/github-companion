@@ -29,7 +29,7 @@ export function scanSurfaces(surfaces: Surface[], secret?: string): Leak[] {
         surface: s.surface,
         where: s.where,
         severity: 'critique',
-        kinds: [`ton token actif ${maskSecret(String(secret))}`]
+        kinds: [`ton token actif ${maskSecret(String(secret))}`],
       });
       continue;
     }

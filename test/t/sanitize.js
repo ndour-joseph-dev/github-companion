@@ -36,6 +36,10 @@ a.eq(
 onSecretIntercepted(() => {
   throw new Error('guetteur cassé');
 });
-a.eq(redact(`ghp_${'B'.repeat(30)}`, 'test'), '***', 'un guetteur en erreur ne casse pas le nettoyage');
+a.eq(
+  redact(`ghp_${'B'.repeat(30)}`, 'test'),
+  '***',
+  'un guetteur en erreur ne casse pas le nettoyage'
+);
 
 a.done('sanitize');

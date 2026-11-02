@@ -9,7 +9,7 @@ const TOKEN_PROMPT = [
   '1. https://github.com/settings/tokens → "Generate new token (classic)"',
   '2. Coche le scope "repo"',
   '3. Copie le token (ghp_…) et colle-le ici.',
-  'Stocké dans le coffre-fort VS Code — jamais écrit dans .git/config.'
+  'Stocké dans le coffre-fort VS Code — jamais écrit dans .git/config.',
 ].join('\n');
 
 /** Demande un token (saisie masquée, jamais journalisée ni affichée). */
@@ -21,7 +21,7 @@ async function askToken(title: string): Promise<string | undefined> {
     // Placeholder informatif : jamais un vrai format de token (un ghp_ réel
     // ferait échouer les scanners de secrets, ici et chez les contributeurs).
     placeHolder: 'ghp_… (40 caractères)',
-    prompt: TOKEN_PROMPT
+    prompt: TOKEN_PROMPT,
   });
   return token ? token.trim() : undefined;
 }

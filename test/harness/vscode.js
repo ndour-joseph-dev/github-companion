@@ -22,9 +22,9 @@ const Uri = {
   parse: (s) => ({
     fsPath: String(s),
     scheme: String(s).split(':')[0],
-    toString: () => String(s)
+    toString: () => String(s),
   }),
-  joinPath: (base, ...parts) => Uri.file(path.join(base.fsPath, ...parts))
+  joinPath: (base, ...parts) => Uri.file(path.join(base.fsPath, ...parts)),
 };
 
 const workspace = {
@@ -38,9 +38,9 @@ const workspace = {
       if (state.config[key] !== undefined) return state.config[key];
       return def;
     },
-    async update() {}
+    async update() {},
   }),
-  onDidChangeWorkspaceFolders: () => new Disposable()
+  onDidChangeWorkspaceFolders: () => new Disposable(),
 };
 
 const window = {
@@ -54,13 +54,13 @@ const window = {
     name,
     appendLine: (l) => state.output.push(String(l)),
     show() {},
-    dispose() {}
+    dispose() {},
   }),
   createStatusBarItem: () => makeStatusItem(),
   registerWebviewViewProvider: () => new Disposable(),
   withProgress: async (_opts, task) => task({ report() {} }),
   onDidChangeActiveTextEditor: () => new Disposable(),
-  onDidChangeWindowState: () => new Disposable()
+  onDidChangeWindowState: () => new Disposable(),
 };
 
 const commands = {
@@ -71,7 +71,7 @@ const commands = {
   executeCommand: async (id, ...args) => {
     const fn = state.commands.get(id);
     if (fn) return fn(...args);
-  }
+  },
 };
 
 module.exports = {
@@ -87,5 +87,5 @@ module.exports = {
   env: { openExternal: (u) => state.opened.push(String(u)) },
   __state: state,
   __reset: reset,
-  __reply: reply
+  __reply: reply,
 };

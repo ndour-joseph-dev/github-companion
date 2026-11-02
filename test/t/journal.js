@@ -16,7 +16,14 @@ const G = require('../harness/git');
   vscode.__state.folders = [{ uri: { fsPath: dir } }];
 
   const ctx = a.fakeContext();
-  await store.recordOp(ctx, { at: Date.now(), op: 'commit', ok: true, before: c1, after: c2, detail: '2 fichier(s)' });
+  await store.recordOp(ctx, {
+    at: Date.now(),
+    op: 'commit',
+    ok: true,
+    before: c1,
+    after: c2,
+    detail: '2 fichier(s)',
+  });
   a.eq(store.readJournal(ctx).length, 1, 'entrée d’historique enregistrée');
   a.eq(store.lastEntry(ctx, 'commit').after, c2, 'dernière entrée retrouvée');
   await store.recordOp(undefined, { at: Date.now(), op: 'push', ok: true });
@@ -39,7 +46,11 @@ const G = require('../harness/git');
 
   // L'utilisateur peut refuser
   vscode.__reply('warning', 'Garder');
-  a.eq(await undoCommit({ at: 0, op: 'commit', ok: true, before: c1, after: c1 }), false, 'refus utilisateur respecté');
+  a.eq(
+    await undoCommit({ at: 0, op: 'commit', ok: true, before: c1, after: c1 }),
+    false,
+    'refus utilisateur respecté'
+  );
 
   // Historique plafonné (pas de croissance infinie)
   for (let i = 0; i < 60; i++) {

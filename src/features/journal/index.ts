@@ -29,7 +29,7 @@ export function registerJournalCommand(context: vscode.ExtensionContext): void {
         entries.map((entry) => ({ label: labelOf(entry), entry })),
         {
           title: 'Actions GitHub Companion (plus récentes en premier)',
-          placeHolder: 'Choisis une action pour la voir ou l’annuler'
+          placeHolder: 'Choisis une action pour la voir ou l’annuler',
         }
       );
       if (!picked) return;

@@ -6,7 +6,7 @@
   display: block;
   margin-bottom: 4px;
   font-size: 11px;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--vscode-descriptionForeground);
 }
@@ -30,18 +30,18 @@
   cursor: pointer;
   color: var(--vscode-dropdown-foreground, var(--vscode-foreground));
   background-color: var(--vscode-dropdown-background, var(--vscode-editor-background));
-  border: 1px solid var(--vscode-dropdown-border, rgba(128, 128, 128, .4));
+  border: 1px solid var(--vscode-dropdown-border, rgba(128, 128, 128, 0.4));
   border-radius: 4px;
 }
 .dropdown-toggle:hover {
-  border-color: var(--vscode-focusBorder, rgba(128, 128, 128, .8));
+  border-color: var(--vscode-focusBorder, rgba(128, 128, 128, 0.8));
 }
 .dropdown-toggle:focus-visible {
   outline: 1px solid var(--vscode-focusBorder, #3794ff);
   outline-offset: -1px;
 }
 .dropdown-toggle:disabled {
-  opacity: .65;
+  opacity: 0.65;
   cursor: default;
 }
 .dropdown-value {
@@ -53,9 +53,9 @@
   width: 12px;
   height: 12px;
   flex: 0 0 auto;
-  opacity: .8;
+  opacity: 0.8;
 }
-.dropdown-toggle[aria-expanded="true"] .dropdown-chevron {
+.dropdown-toggle[aria-expanded='true'] .dropdown-chevron {
   transform: rotate(180deg);
 }
 /* Menu ancré sous le bouton : au-dessus du reste du panneau (z-index local),
@@ -72,9 +72,9 @@
   max-height: 240px;
   overflow-y: auto;
   background: var(--vscode-dropdown-background, var(--vscode-editor-background));
-  border: 1px solid var(--vscode-dropdown-border, rgba(128, 128, 128, .4));
+  border: 1px solid var(--vscode-dropdown-border, rgba(128, 128, 128, 0.4));
   border-radius: 4px;
-  box-shadow: 0 4px 12px var(--vscode-widget-shadow, rgba(0, 0, 0, .35));
+  box-shadow: 0 4px 12px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.35));
 }
 .dropdown-menu[hidden] {
   display: none;
@@ -87,16 +87,16 @@
 }
 .dropdown-item:hover,
 .dropdown-item.active {
-  background: var(--vscode-list-hoverBackground, rgba(90, 93, 94, .3));
+  background: var(--vscode-list-hoverBackground, rgba(90, 93, 94, 0.3));
 }
-.dropdown-item[aria-selected="true"] {
+.dropdown-item[aria-selected='true'] {
   font-weight: 600;
 }
 /* Coche de sélection dessinée en CSS : aucun élément interne à cliquer. */
-.dropdown-item[aria-selected="true"]::after {
-  content: "✓";
+.dropdown-item[aria-selected='true']::after {
+  content: '✓';
   float: right;
-  opacity: .8;
+  opacity: 0.8;
 }
 /* Conteneur parent : le titre d'abord, puis la rangée des trois actions. */
 .accounts-actions {
@@ -138,6 +138,5 @@
 #account-status:not(:empty) {
   padding-bottom: 6px;
   margin-bottom: 2px;
-  border-bottom: 1px dashed var(--vscode-widget-border, rgba(128, 128, 128, .4));
+  border-bottom: 1px dashed var(--vscode-widget-border, rgba(128, 128, 128, 0.4));
 }
-

@@ -26,7 +26,7 @@ async function commitImpl(
 ): Promise<void> {
   const root = getWorkspaceRoot();
   if (!root) {
-    vscode.window.showErrorMessage('Ouvre d\'abord un dossier de projet.');
+    vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
     return;
   }
   if (!message || message.trim().length === 0) {
@@ -46,7 +46,7 @@ async function commitImpl(
     const pf = await preflight(root, git.raw(), 'commit');
     if (!pf.ok) return;
 
-    if (await hasNoCommitsYet(git.raw()) && !hasGitignore(root)) {
+    if ((await hasNoCommitsYet(git.raw())) && !hasGitignore(root)) {
       const proceed = await warnMissingGitignore(root, git);
       if (!proceed) return;
     }
@@ -66,7 +66,7 @@ async function commitImpl(
       ok: true,
       before,
       after: await localHead(git.raw()),
-      detail: result.summary
+      detail: result.summary,
     });
     vscode.window.showInformationMessage(`Commit effectué (${result.summary}).`);
     onDone();
@@ -81,9 +81,8 @@ export async function runCommitPrompt(context: vscode.ExtensionContext): Promise
   const message = await vscode.window.showInputBox({
     title: 'Message de commit',
     prompt: 'Décris la modification en une ligne.',
-    ignoreFocusOut: true
+    ignoreFocusOut: true,
   });
   if (!message) return;
   await runCommit(message, () => {}, context);
 }
-

@@ -7,11 +7,11 @@ const ACTIVE_KEY = 'githubCompanion.activeAccount';
 
 /** Un compte GitHub : token + profil résolu via l'API. */
 export interface Account {
-  id: string;         // clé stable (le login, ou « compte-N » si non résolu)
-  login: string;      // nom d'utilisateur GitHub ('' s'il n'a pas pu être résolu)
-  htmlUrl?: string;   // page du profil GitHub
+  id: string; // clé stable (le login, ou « compte-N » si non résolu)
+  login: string; // nom d'utilisateur GitHub ('' s'il n'a pas pu être résolu)
+  htmlUrl?: string; // page du profil GitHub
   repoCount?: number; // nombre de dépôts (undefined = encore inconnu)
-  repos?: string[];   // noms des dépôts détenus (undefined = liste inconnue)
+  repos?: string[]; // noms des dépôts détenus (undefined = liste inconnue)
   /**
    * Horodatage de la liste de dépôts ci-dessus. Cette liste est une PHOTO de
    * GitHub, et elle est conservée dans le coffre : sans sa date, l'extension ne

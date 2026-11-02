@@ -18,7 +18,7 @@ export async function getTopLevelPath(git: SimpleGit): Promise<string | null> {
 /** URL du remote donné, si déjà configuré */
 export async function getRemoteUrl(git: SimpleGit, name: string): Promise<string | undefined> {
   const remotes = await git.getRemotes(true);
-  return remotes.find(r => r.name === name)?.refs?.fetch;
+  return remotes.find((r) => r.name === name)?.refs?.fetch;
 }
 
 /** true si le repo n'a encore aucun commit (HEAD "unborn") */

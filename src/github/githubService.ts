@@ -9,7 +9,7 @@ export interface CreateRepoOptions {
 /** Profil du compte authentifié (GET /user + liste des dépôts détenus). */
 export interface GitHubProfile {
   login: string;
-  htmlUrl: string;   // page du profil, ex. https://github.com/octocat
+  htmlUrl: string; // page du profil, ex. https://github.com/octocat
   repoCount: number; // dépôts détenus par le compte (publics, privés ET forks)
   /**
    * Noms complets des dépôts détenus (owner/name), pour la liste consultable du
@@ -58,9 +58,7 @@ function lastPageFromLink(link: string | undefined): number {
 }
 
 /** Noms complets des dépôts d'une page d'API, sans entrée vide ni doublon. */
-function repoNames(
-  page: ReadonlyArray<{ full_name?: string | null }>
-): string[] {
+function repoNames(page: ReadonlyArray<{ full_name?: string | null }>): string[] {
   const out: string[] = [];
   for (const repo of page ?? []) {
     const name = String(repo?.full_name ?? '').trim();
@@ -102,13 +100,13 @@ export class GitHubService {
       login: data.login,
       htmlUrl: data.html_url,
       // total_private_repos n'existe que pour le compte authentifié.
-      repoCount: data.public_repos + (data.total_private_repos ?? 0)
+      repoCount: data.public_repos + (data.total_private_repos ?? 0),
     };
     try {
       const page = await this.octokit.repos.listForAuthenticatedUser({
         per_page: REPO_PAGE_SIZE,
         affiliation: 'owner', // les dépôts détenus, forks compris
-        sort: 'updated'
+        sort: 'updated',
       });
       const repos = repoNames(page.data);
       return {
@@ -116,9 +114,8 @@ export class GitHubService {
         repos,
         // Plus d'une page : le total exact demande un appel de 1 dépôt par page,
         // dont la dernière page vaut le nombre total.
-        repoCount: lastPageFromLink(page.headers.link) > 1
-          ? await this.countOwnedRepos()
-          : repos.length
+        repoCount:
+          lastPageFromLink(page.headers.link) > 1 ? await this.countOwnedRepos() : repos.length,
       };
     } catch {
       return profile; // liste des dépôts inconnue : le compte n'est pas cassé
@@ -132,7 +129,7 @@ export class GitHubService {
   private async countOwnedRepos(): Promise<number> {
     const { data, headers } = await this.octokit.repos.listForAuthenticatedUser({
       per_page: 1,
-      affiliation: 'owner'
+      affiliation: 'owner',
     });
     return lastPageFromLink(headers.link) || data.length;
   }
@@ -143,7 +140,7 @@ export class GitHubService {
       name: options.name,
       description: options.description,
       private: options.isPrivate,
-      auto_init: false
+      auto_init: false,
     });
     return { cloneUrl: data.clone_url, htmlUrl: data.html_url };
   }
@@ -163,7 +160,7 @@ export class GitHubService {
         role: isLogin ? 'owner' : isOrgAdmin ? 'admin' : 'collaborator',
         canPush: data.permissions?.push,
         htmlUrl: data.html_url,
-        fullName: data.full_name
+        fullName: data.full_name,
       };
     } catch (err: any) {
       return { role: err?.status === 404 ? 'none' : 'unknown' };

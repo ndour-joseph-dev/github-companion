@@ -61,9 +61,8 @@ export class GithubCompanionViewProvider implements vscode.WebviewViewProvider, 
     const msg = await this.step('l’état du dépôt', () => statusMessage());
     if (!msg) return;
     this.post(msg);
-    const refined = await this.step(
-      'le rôle du compte sur le dépôt cloud',
-      () => enrichStatus(msg, this.context)
+    const refined = await this.step('le rôle du compte sur le dépôt cloud', () =>
+      enrichStatus(msg, this.context)
     );
     if (refined) this.post(refined);
   }

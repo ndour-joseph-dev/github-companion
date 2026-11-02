@@ -45,22 +45,20 @@ export async function authRaw(git: SimpleGit, token: string, args: string[]): Pr
   const viaEnv = await usesConfigEnv(git);
   git.env(gitEnv(viaEnv ? { [AUTH_ENV]: header } : {}));
   try {
-    return await git.raw(viaEnv
-      ? [`--config-env=http.extraHeader=${AUTH_ENV}`, ...args]
-      : ['-c', `http.extraHeader=${header}`, ...args]);
+    return await git.raw(
+      viaEnv
+        ? [`--config-env=http.extraHeader=${AUTH_ENV}`, ...args]
+        : ['-c', `http.extraHeader=${header}`, ...args]
+    );
   } finally {
     git.env(gitEnv()); // l'en-tête ne survit pas à l'appel
   }
 }
 
-export async function pushWithAuth(
-  git: SimpleGit,
-  token: string,
-  branch: string
-): Promise<void> {
+export async function pushWithAuth(git: SimpleGit, token: string, branch: string): Promise<void> {
   const remotes = await git.getRemotes();
   if (remotes.length === 0) {
-    throw new Error('Aucun remote configuré. Crée d\'abord un repo GitHub.');
+    throw new Error("Aucun remote configuré. Crée d'abord un repo GitHub.");
   }
   const status = await git.status();
   if (status.tracking) {
@@ -70,11 +68,7 @@ export async function pushWithAuth(
   }
 }
 
-export async function pullWithAuth(
-  git: SimpleGit,
-  token: string,
-  branch: string
-): Promise<void> {
+export async function pullWithAuth(git: SimpleGit, token: string, branch: string): Promise<void> {
   const remotes = await git.getRemotes();
   if (remotes.length === 0) throw new Error('Aucun remote configuré.');
   const status = await git.status();

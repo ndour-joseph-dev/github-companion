@@ -10,7 +10,7 @@ function sh(cwd, args, env) {
     cwd,
     env: { ...process.env, ...(env || {}) },
     encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe']
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
 }
 

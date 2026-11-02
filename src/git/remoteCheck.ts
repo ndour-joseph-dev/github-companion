@@ -44,10 +44,7 @@ function emptyResult(): RemoteCheckResult {
  * fetch (refs distantes seulement) + comparaison HEAD..upstream.
  * Ne touche jamais au working tree.
  */
-export async function fetchAndCompare(
-  git: SimpleGit,
-  token: string
-): Promise<RemoteCheckResult> {
+export async function fetchAndCompare(git: SimpleGit, token: string): Promise<RemoteCheckResult> {
   await fetchWithAuth(git, token);
 
   const status = await git.status();
@@ -77,20 +74,14 @@ export async function fetchAndCompare(
 
   const commits: RemoteCommit[] = [];
   if (behind > 0) {
-    const log = await git.raw([
-      'log',
-      `HEAD..${upstream}`,
-      '--format=%an|%ar|%s',
-      '-n',
-      '10'
-    ]);
+    const log = await git.raw(['log', `HEAD..${upstream}`, '--format=%an|%ar|%s', '-n', '10']);
     for (const line of log.trim().split('\n')) {
       if (!line) continue;
       const [author, when, ...rest] = line.split('|');
       commits.push({
         author: author || '?',
         when: when || '',
-        subject: rest.join('|') || ''
+        subject: rest.join('|') || '',
       });
     }
   }
@@ -102,6 +93,6 @@ export async function fetchAndCompare(
     hasTracking,
     upstream,
     checkedAt: Date.now(),
-    head
+    head,
   };
 }

@@ -4,10 +4,10 @@ import { redact } from '../../core/sanitize';
 
 /** Charge media/panel.html et remplace les jetons __X__ par les URI webview. */
 export function loadHtml(webview: vscode.Webview, media: vscode.Uri): string {
-  const uri = (name: string) =>
-    webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString();
+  const uri = (name: string) => webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString();
   const htmlPath = vscode.Uri.joinPath(media, 'panel.html');
-  return fs.readFileSync(htmlPath.fsPath, 'utf8')
+  return fs
+    .readFileSync(htmlPath.fsPath, 'utf8')
     .replaceAll('__CSP_SOURCE__', webview.cspSource)
     .replaceAll('__STYLE_URI__', uri('panel.css'))
     .replaceAll('__BADGE_CSS__', uri('badge.css'))
@@ -20,8 +20,10 @@ export function loadHtml(webview: vscode.Webview, media: vscode.Uri): string {
 
 /** Page d'erreur du panneau : le message est nettoyé de tout secret. */
 export function errorHtml(err: any): string {
-  return '<html><body style="padding:12px;color:var(--vscode-errorForeground)">' +
+  return (
+    '<html><body style="padding:12px;color:var(--vscode-errorForeground)">' +
     '<p>Panneau impossible à charger.</p><pre>' +
-    redact(err?.message ?? err) + '</pre></body></html>';
+    redact(err?.message ?? err) +
+    '</pre></body></html>'
+  );
 }
-

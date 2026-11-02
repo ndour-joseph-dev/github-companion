@@ -18,7 +18,11 @@ function accountMenu() {
 
 /** Compte sélectionné (celui que l'extension annonce comme actif). */
 function activeAccount() {
-  return accountList.find(function (a) { return a.active; }) || accountList[0];
+  return (
+    accountList.find(function (a) {
+      return a.active;
+    }) || accountList[0]
+  );
 }
 
 /** Options rendues dans le menu (une <li> par compte). */
@@ -43,8 +47,11 @@ function attr(s) {
  * une liste vide serait trompeuse, l'échec s'affiche donc ici.
  */
 function renderNotice(text) {
-  document.getElementById('account-status').innerHTML =
-    row('Comptes', esc(text || 'indisponibles'), 'danger');
+  document.getElementById('account-status').innerHTML = row(
+    'Comptes',
+    esc(text || 'indisponibles'),
+    'danger'
+  );
   // Les dépôts viennent du profil du compte : la panne les rend douteux aussi.
   renderRepoList(true);
 }
@@ -53,13 +60,21 @@ function renderNotice(text) {
 function renderAccountStatus() {
   const el = document.getElementById('account-status');
   const active = activeAccount();
-  if (!active) { el.innerHTML = ''; return; }
+  if (!active) {
+    el.innerHTML = '';
+    return;
+  }
 
   const lines = [row('Actif', esc(active.login || 'Compte sans nom'))];
   if (active.htmlUrl) {
-    lines.push(row('Profil',
-      '<a class="status-link account-link" data-url="' + attr(active.htmlUrl) +
-      '">Voir le profil ↗</a>'));
+    lines.push(
+      row(
+        'Profil',
+        '<a class="status-link account-link" data-url="' +
+          attr(active.htmlUrl) +
+          '">Voir le profil ↗</a>'
+      )
+    );
   }
   if (typeof active.repoCount === 'number') {
     lines.push(row('Repos', String(active.repoCount)));
@@ -126,12 +141,21 @@ function renderRepoList(unavailable) {
   // Le dépôt du dossier ouvert est signalé : la liste sert à vérifier la
   // correspondance avec le compte actif.
   const current = currentRepoName().toLowerCase();
-  repoMenu().innerHTML = repos.map(function (name, i) {
-    const here = current && String(name).toLowerCase() === current;
-    const label = name + (here ? ' · dossier ouvert' : '');
-    return '<li id="repo-option-' + i + '" class="dropdown-item" role="option" title="' +
-      attr(label) + '">' + esc(label) + '</li>';
-  }).join('');
+  repoMenu().innerHTML = repos
+    .map(function (name, i) {
+      const here = current && String(name).toLowerCase() === current;
+      const label = name + (here ? ' · dossier ouvert' : '');
+      return (
+        '<li id="repo-option-' +
+        i +
+        '" class="dropdown-item" role="option" title="' +
+        attr(label) +
+        '">' +
+        esc(label) +
+        '</li>'
+      );
+    })
+    .join('');
   if (toggle.disabled && repoMenuOpen) closeRepoMenu();
 }
 
@@ -158,9 +182,14 @@ function toggleRepoMenu() {
 /** Surligne la n-ième option (navigation clavier), sans la sélectionner. */
 function highlight(i) {
   const options = accountOptions();
-  if (options.length === 0) { menuIndex = -1; return; }
+  if (options.length === 0) {
+    menuIndex = -1;
+    return;
+  }
   menuIndex = (i + options.length) % options.length;
-  options.forEach(function (el, n) { el.classList.toggle('active', n === menuIndex); });
+  options.forEach(function (el, n) {
+    el.classList.toggle('active', n === menuIndex);
+  });
   accountSelect().setAttribute('aria-activedescendant', options[menuIndex].id);
 }
 
@@ -170,7 +199,9 @@ function openMenu() {
   menuOpen = true;
   accountMenu().hidden = false;
   toggle.setAttribute('aria-expanded', 'true');
-  const at = accountList.findIndex(function (a) { return a.active; });
+  const at = accountList.findIndex(function (a) {
+    return a.active;
+  });
   highlight(at < 0 ? 0 : at);
 }
 
@@ -181,7 +212,9 @@ function closeMenu() {
   const toggle = accountSelect();
   toggle.setAttribute('aria-expanded', 'false');
   toggle.removeAttribute('aria-activedescendant');
-  accountOptions().forEach(function (el) { el.classList.remove('active'); });
+  accountOptions().forEach(function (el) {
+    el.classList.remove('active');
+  });
   menuIndex = -1;
 }
 
@@ -208,12 +241,24 @@ function renderAccounts(list) {
   toggle.title = active
     ? 'Compte GitHub actif : ' + accountLabel(active)
     : 'Aucun compte — clique sur « Ajouter un compte »';
-  accountMenu().innerHTML = accountList.map(function (a, i) {
-    const label = accountLabel(a);
-    return '<li id="account-option-' + i + '" class="dropdown-item" role="option" data-id="' +
-      attr(a.id) + '"' + (a.active ? ' aria-selected="true"' : '') +
-      ' title="' + attr(label) + '">' + esc(label) + '</li>';
-  }).join('');
+  accountMenu().innerHTML = accountList
+    .map(function (a, i) {
+      const label = accountLabel(a);
+      return (
+        '<li id="account-option-' +
+        i +
+        '" class="dropdown-item" role="option" data-id="' +
+        attr(a.id) +
+        '"' +
+        (a.active ? ' aria-selected="true"' : '') +
+        ' title="' +
+        attr(label) +
+        '">' +
+        esc(label) +
+        '</li>'
+      );
+    })
+    .join('');
   accountOptions().forEach(function (el) {
     el.onclick = () => switchTo(el.dataset.id);
   });
@@ -234,7 +279,10 @@ accountSelect().onkeydown = (e) => {
     highlight(key === 'Home' ? 0 : accountOptions().length - 1);
   } else if (key === 'Enter' || key === ' ') {
     e.preventDefault();
-    if (!menuOpen) { openMenu(); return; }
+    if (!menuOpen) {
+      openMenu();
+      return;
+    }
     const options = accountOptions();
     if (options[menuIndex]) switchTo(options[menuIndex].dataset.id);
   } else if (key === 'Escape' || key === 'Tab') {
@@ -271,5 +319,3 @@ document.getElementById('btn-del-account').onclick = () => {
 // l'extension. Elle ne peut pas savoir seule qu'un dépôt a été créé, renommé ou
 // supprimé depuis : ce bouton repose la question et l'extension repousse l'état.
 document.getElementById('btn-refresh').onclick = () => post('refresh');
-
-

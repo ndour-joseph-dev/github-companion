@@ -65,7 +65,7 @@ function applyProfile(account: Account, p: GitHubProfile, now = Date.now()): boo
 /** Ce qu'un rafraîchissement a obtenu, et ce qu'il n'a pas pu obtenir. */
 interface RefreshOutcome {
   refreshed: number; // comptes dont la liste de dépôts est à jour
-  failed: number;    // comptes que GitHub n'a pas confirmés (photo conservée)
+  failed: number; // comptes que GitHub n'a pas confirmés (photo conservée)
 }
 
 /**
@@ -95,7 +95,9 @@ export async function refreshProfiles(
 /** Détail lisible d'un état des comptes : « alice · 3 dépôt(s) ». */
 function summarize(accounts: Account[]): string {
   return accounts
-    .map((a) => (a.repos ? `${label(a)} · ${a.repos.length} dépôt(s)` : `${label(a)} · liste indisponible`))
+    .map((a) =>
+      a.repos ? `${label(a)} · ${a.repos.length} dépôt(s)` : `${label(a)} · liste indisponible`
+    )
     .join(', ');
 }
 

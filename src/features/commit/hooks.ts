@@ -10,8 +10,7 @@ import { runPush } from '../push';
 export async function warnMissingGitignore(root: string, git: GitService): Promise<boolean> {
   const status = await git.raw().status();
   const preview =
-    status.not_added.slice(0, 8).join(', ') +
-    (status.not_added.length > 8 ? '…' : '');
+    status.not_added.slice(0, 8).join(', ') + (status.not_added.length > 8 ? '…' : '');
 
   const choice = await vscode.window.showWarningMessage(
     `Aucun .gitignore. "git add ." ajoutera tout (ex : ${preview}).`,

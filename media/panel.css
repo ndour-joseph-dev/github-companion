@@ -74,7 +74,7 @@ button.secondary:hover {
 .hidden {
   display: none !important;
 }
-label[for="commit-message"] {
+label[for='commit-message'] {
   font-size: 12px;
   display: block;
   margin-bottom: 4px;
@@ -151,7 +151,7 @@ textarea:focus {
   flex-shrink: 0;
 }
 .status-row .label::after {
-  content: " :";
+  content: ' :';
 }
 .status-row .value {
   word-break: break-word;

@@ -26,7 +26,7 @@ const SHAPES: Array<[RegExp, string]> = [
   // Quantificateurs bornés : `[a-z0-9+.-]*` recouvrait le `[a-z]` initial
   // (alternance ambiguë → temps quadratique sur une entrée hostile).
   [/[a-z][a-z0-9+.-]{0,31}:\/\/[^\s/@:]+:[^\s/@]+@/i, 'identifiants dans une URL'],
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'clé privée']
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'clé privée'],
 ];
 
 /** Types de secrets repérés dans un texte (liste vide si rien). */

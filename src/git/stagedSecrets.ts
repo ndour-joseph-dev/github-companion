@@ -14,7 +14,7 @@ const RISKY: RegExp[] = [
   /(^|\/)\.netrc$/i,
   /(^|\/)\.htpasswd$/i,
   /(^|\/)credentials(\.|$)/i,
-  /(^|\/)secrets?\.(json|ya?ml|env)$/i
+  /(^|\/)secrets?\.(json|ya?ml|env)$/i,
 ];
 
 const MAX_DIFF = 400 * 1024;

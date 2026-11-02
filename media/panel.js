@@ -14,7 +14,10 @@ function restore() {
   const s = vscode.getState() || {};
   if (typeof s.autoSync === 'boolean') document.getElementById('auto-sync').checked = s.autoSync;
   if (s.accounts) renderAccounts(s.accounts);
-  if (s.status) { renderStatus(s.status); return true; }
+  if (s.status) {
+    renderStatus(s.status);
+    return true;
+  }
   return false;
 }
 
@@ -76,9 +79,11 @@ const HOST_ORIGIN_HOST = /^https:\/\/[0-9a-z-]+\.(vscode-cdn\.net|vscode-webview
 
 /** Origines possibles de la page hôte d'un webview VS Code (dont la nôtre). */
 function isHostOrigin(origin) {
-  return origin === String(location.origin) ||
+  return (
+    origin === String(location.origin) ||
     HOST_ORIGIN_PREFIXES.some((p) => origin.startsWith(p)) ||
-    HOST_ORIGIN_HOST.test(origin);
+    HOST_ORIGIN_HOST.test(origin)
+  );
 }
 
 /** Traite un message du host : chaque type a un rendu dédié. */
@@ -134,4 +139,6 @@ window.addEventListener('DOMContentLoaded', () => {
   askState();
 });
 // Vue simplement réaffichée (DOM conservé) : on rafraîchit aussi.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) askState(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) askState();
+});

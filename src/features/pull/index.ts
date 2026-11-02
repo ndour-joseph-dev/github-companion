@@ -19,14 +19,14 @@ export function runPull(context: vscode.ExtensionContext): Promise<void> {
 async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
   const root = getWorkspaceRoot();
   if (!root) {
-    vscode.window.showErrorMessage('Ouvre d\'abord un dossier de projet.');
+    vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
     return;
   }
 
   try {
     const git = new GitService(root);
     if (!(await git.isRepo())) {
-      vscode.window.showErrorMessage('Ce dossier n\'est pas un repo Git.');
+      vscode.window.showErrorMessage("Ce dossier n'est pas un repo Git.");
       return;
     }
     if (await isHeadDetached(git.raw())) {
@@ -50,7 +50,8 @@ async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
     }
 
     const defaultBranch = vscode.workspace
-      .getConfiguration('githubCompanion').get<string>('defaultBranch', 'main');
+      .getConfiguration('githubCompanion')
+      .get<string>('defaultBranch', 'main');
 
     // Fetch + comparaison frais, puis pull, le tout sous un indicateur visible.
     const before = await localHead(git.raw());
@@ -58,7 +59,7 @@ async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
       {
         location: vscode.ProgressLocation.Notification,
         title: 'Synchronisation avec le cloud…',
-        cancellable: false
+        cancellable: false,
       },
       async (progress) => {
         progress.report({ message: 'Récupération des références distantes…' });
@@ -77,12 +78,12 @@ async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
       ok: true,
       before,
       after: await localHead(git.raw()),
-      detail: `${result.behind} commit(s) reçus`
+      detail: `${result.behind} commit(s) reçus`,
     });
 
     if (!result.upstream) {
       vscode.window.showWarningMessage(
-        'Aucune branche distante à récupérer. Pousse au moins une fois d\'abord.'
+        "Aucune branche distante à récupérer. Pousse au moins une fois d'abord."
       );
       return;
     }

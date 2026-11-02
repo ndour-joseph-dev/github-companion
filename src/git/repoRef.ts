@@ -3,11 +3,11 @@ import { getRemoteUrl } from './gitGuards';
 
 /** Référence « cloud » d'un dépôt, déduite de l'URL du remote (aucun réseau). */
 export interface RepoRef {
-  host: string;     // ex. github.com
-  owner: string;    // ex. octocat
-  name: string;     // ex. mon-projet
+  host: string; // ex. github.com
+  owner: string; // ex. octocat
+  name: string; // ex. mon-projet
   fullName: string; // owner/name
-  webUrl: string;   // page GitHub du dépôt
+  webUrl: string; // page GitHub du dépôt
 }
 
 /** Sépare hôte et chemin d'une URL de remote (https, ssh, git@…) ; undefined si local. */
@@ -35,7 +35,10 @@ export function parseRepoUrl(url: unknown): { owner: string; name: string } | un
   const raw = String(url ?? '').trim();
   const parts = hostAndPath(raw);
   if (!parts || !hostOf(raw).includes('.')) return undefined; // pas un nom d'hôte
-  const segments = parts.path.replace(/\.git$/i, '').split('/').filter(Boolean);
+  const segments = parts.path
+    .replace(/\.git$/i, '')
+    .split('/')
+    .filter(Boolean);
   if (segments.length < 2) return undefined;
   return { owner: segments[0], name: segments[1] };
 }
@@ -47,14 +50,16 @@ export function repoRefFromUrl(url: unknown): RepoRef | undefined {
   if (!parsed) return undefined;
   const host = hostOf(raw);
   const fullName = `${parsed.owner}/${parsed.name}`;
-  return { host, owner: parsed.owner, name: parsed.name, fullName,
-    webUrl: `https://${host}/${fullName}` };
+  return {
+    host,
+    owner: parsed.owner,
+    name: parsed.name,
+    fullName,
+    webUrl: `https://${host}/${fullName}`,
+  };
 }
 
 /** Dépôt cloud associé au remote donné (par défaut « origin »). */
-export async function getRepoRef(
-  git: SimpleGit,
-  remote = 'origin'
-): Promise<RepoRef | undefined> {
+export async function getRepoRef(git: SimpleGit, remote = 'origin'): Promise<RepoRef | undefined> {
   return repoRefFromUrl(await getRemoteUrl(git, remote));
 }

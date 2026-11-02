@@ -27,7 +27,7 @@ const FORBIDDEN = [
   [/'branch',\s*'-D'/, 'git branch -D'],
   [/'checkout',\s*'--'/, 'git checkout -- (écrase des fichiers)'],
   [/'restore'/, 'git restore (écrase des fichiers)'],
-  [/filter-branch|filter-repo/, 'réécriture d’historique']
+  [/filter-branch|filter-repo/, 'réécriture d’historique'],
 ];
 for (const [re, label] of FORBIDDEN) {
   const hits = files.filter((x) => re.test(x.text)).map((x) => path.relative(SRC, x.f));

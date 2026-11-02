@@ -35,15 +35,42 @@ export function activate(context: vscode.ExtensionContext) {
       vscode.commands.executeCommand('workbench.view.extension.githubCompanion');
     }),
     vscode.commands.registerCommand('githubCompanion.initLocalRepo', refresh(runInitLocalRepo)),
-    vscode.commands.registerCommand('githubCompanion.createRepo', refresh(() => runCreateRepo(context))),
-    vscode.commands.registerCommand('githubCompanion.commit', refresh(() => runCommitPrompt(context))),
-    vscode.commands.registerCommand('githubCompanion.push', refresh(() => runPush(context))),
-    vscode.commands.registerCommand('githubCompanion.pull', refresh(() => runPull(context))),
-    vscode.commands.registerCommand('githubCompanion.checkUpdates', refresh(() => runCheckUpdates(context))),
-    vscode.commands.registerCommand('githubCompanion.refresh', refresh(() => runRefresh(context))),
-    vscode.commands.registerCommand('githubCompanion.setToken', refresh(() => resetToken(context))),
-    vscode.commands.registerCommand('githubCompanion.addAccount', refresh(() => runAddAccount(context))),
-    vscode.commands.registerCommand('githubCompanion.switchAccount', refresh(() => runSwitchAccount(context)))
+    vscode.commands.registerCommand(
+      'githubCompanion.createRepo',
+      refresh(() => runCreateRepo(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.commit',
+      refresh(() => runCommitPrompt(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.push',
+      refresh(() => runPush(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.pull',
+      refresh(() => runPull(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.checkUpdates',
+      refresh(() => runCheckUpdates(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.refresh',
+      refresh(() => runRefresh(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.setToken',
+      refresh(() => resetToken(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.addAccount',
+      refresh(() => runAddAccount(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.switchAccount',
+      refresh(() => runSwitchAccount(context))
+    )
   );
 }
 export function deactivate() {}

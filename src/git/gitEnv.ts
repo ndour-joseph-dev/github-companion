@@ -30,7 +30,7 @@ const STRIPPED = [
   'GIT_CONFIG_GLOBAL',
   'GIT_CONFIG_SYSTEM',
   'GIT_EXEC_PATH',
-  'PREFIX'
+  'PREFIX',
 ];
 
 /** Copie de l'environnement, nettoyée, sans aucune invite de credentials. */

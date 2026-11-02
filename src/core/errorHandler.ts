@@ -14,7 +14,9 @@ export function handleError(step: string, err: any): void {
     return;
   }
   if (raw.includes('422') || raw.toLowerCase().includes('name already exists')) {
-    vscode.window.showErrorMessage(`Échec (${step}) : un repo avec ce nom existe déjà sur ton compte GitHub.`);
+    vscode.window.showErrorMessage(
+      `Échec (${step}) : un repo avec ce nom existe déjà sur ton compte GitHub.`
+    );
     return;
   }
   if (raw.toLowerCase().includes('rejected') || raw.toLowerCase().includes('non-fast-forward')) {

@@ -13,8 +13,12 @@ import { attemptedRecently, needsRefresh, refreshProfiles } from './refresh';
  */
 export async function ensureProfiles(context: vscode.ExtensionContext): Promise<void> {
   const now = Date.now();
-  const todo = (await readAccounts(context))
-    .filter((a) => needsRefresh(a, now) && !attemptedRecently(a.id, now));
+  const todo = (await readAccounts(context)).filter(
+    (a) => needsRefresh(a, now) && !attemptedRecently(a.id, now)
+  );
   if (todo.length === 0) return;
-  await refreshProfiles(context, todo.map((a) => a.id));
+  await refreshProfiles(
+    context,
+    todo.map((a) => a.id)
+  );
 }

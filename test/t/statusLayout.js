@@ -58,17 +58,26 @@ function checkZone(name, html, labels) {
   return blocks;
 }
 
-
 // 1. Comptes : Actif, Profil, Repos — un <div> chacun.
 let r = p.message({
   type: 'settings',
   autoSync: false,
-  accounts: [{ id: 'a1', login: 'mon-compte', active: true, repoCount: 3,
-    htmlUrl: 'https://github.com/mon-compte' }]
+  accounts: [
+    {
+      id: 'a1',
+      login: 'mon-compte',
+      active: true,
+      repoCount: 3,
+      htmlUrl: 'https://github.com/mon-compte',
+    },
+  ],
 });
 a.ok(r.ok, 'le panneau affiche le compte actif — ' + fail(r));
-checkZone('la zone des comptes', p.element('account-status').innerHTML,
-  ['Actif', 'Profil', 'Repos']);
+checkZone('la zone des comptes', p.element('account-status').innerHTML, [
+  'Actif',
+  'Profil',
+  'Repos',
+]);
 
 /** État complet : toutes les lignes que la zone d'état peut afficher. */
 const full = () => ({
@@ -80,8 +89,11 @@ const full = () => ({
     upstream: 'origin/main',
     remoteUrl: 'https://github.com/proprio/dalton',
     repo: {
-      fullName: 'proprio/dalton', owner: 'proprio', role: 'collaborator',
-      canPush: true, webUrl: 'https://github.com/proprio/dalton'
+      fullName: 'proprio/dalton',
+      owner: 'proprio',
+      role: 'collaborator',
+      canPush: true,
+      webUrl: 'https://github.com/proprio/dalton',
     },
     lastCommit: 'passage du thème noir',
     lastCommitAt: Date.now(),
@@ -92,32 +104,57 @@ const full = () => ({
     ahead: 0,
     behind: 2,
     remoteCommits: [{ author: 'proprio', when: 'il y a 2 h', subject: 'corrige le badge' }],
-    conflicts: 0
-  }
+    conflicts: 0,
+  },
 });
 
 // 2. État complet : chaque information de la zone a son propre <div>.
 r = p.message(full());
 a.ok(r.ok, 'un état complet s’affiche — ' + fail(r));
-const blocks = checkZone('la zone d’état', p.element('status').innerHTML,
-  ['Branche', 'Remote', 'Dépôt', 'Rôle', 'Correspondance', 'Dernier commit (local)',
-    'Message', 'Modifiés', 'À récupérer']);
-a.eq(blocks.filter((b) => b.html.indexOf('class="status-row') > -1).length,
-  blocks.length - 1, 'seule la liste des commits n’est pas une ligne label + valeur');
-a.ok(blocks.every((b) => b.html.indexOf('class="label"') > -1 ||
-  b.html.indexOf('class="commit-list"') > -1),
-'aucun <div> d’état n’est vide (chacun a son libellé ou sa liste)');
+const blocks = checkZone('la zone d’état', p.element('status').innerHTML, [
+  'Branche',
+  'Remote',
+  'Dépôt',
+  'Rôle',
+  'Correspondance',
+  'Dernier commit (local)',
+  'Message',
+  'Modifiés',
+  'À récupérer',
+]);
+a.eq(
+  blocks.filter((b) => b.html.indexOf('class="status-row') > -1).length,
+  blocks.length - 1,
+  'seule la liste des commits n’est pas une ligne label + valeur'
+);
+a.ok(
+  blocks.every(
+    (b) => b.html.indexOf('class="label"') > -1 || b.html.indexOf('class="commit-list"') > -1
+  ),
+  'aucun <div> d’état n’est vide (chacun a son libellé ou sa liste)'
+);
 
 // 3. Dépôt local sans commit : la zone reste une suite de <div>.
 r = p.message({
   type: 'status',
   state: 'ok',
-  data: { branch: '', hasRemote: false, lastCommit: '', modified: 0, ahead: 0,
-    staged: 0, conflicts: 0, behind: 0 }
+  data: {
+    branch: '',
+    hasRemote: false,
+    lastCommit: '',
+    modified: 0,
+    ahead: 0,
+    staged: 0,
+    conflicts: 0,
+    behind: 0,
+  },
 });
 a.ok(r.ok, 'un dépôt sans commit s’affiche — ' + fail(r));
-checkZone('l’état d’un dépôt vide', p.element('status').innerHTML,
-  ['Branche', 'Remote', 'Dernier commit']);
+checkZone('l’état d’un dépôt vide', p.element('status').innerHTML, [
+  'Branche',
+  'Remote',
+  'Dernier commit',
+]);
 
 // 4. États courts (chargement, silence, hors dépôt) : mêmes règles.
 ['loading', 'no-answer', 'no-folder', 'no-repo'].forEach((state) => {

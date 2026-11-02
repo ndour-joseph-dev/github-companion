@@ -4,9 +4,17 @@ let lastBehind = 0;
 // Une information de l'état = un <div> autonome (voir panel.css : chacune porte
 // son padding vertical). Le panneau ne rend jamais de texte nu dans la zone.
 function row(label, value, cls) {
-  return '<div class="status-row' + (cls ? ' ' + cls : '') + '">' +
-    '<span class="label">' + label + '</span>' +
-    '<span class="value">' + value + '</span></div>';
+  return (
+    '<div class="status-row' +
+    (cls ? ' ' + cls : '') +
+    '">' +
+    '<span class="label">' +
+    label +
+    '</span>' +
+    '<span class="value">' +
+    value +
+    '</span></div>'
+  );
 }
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -14,7 +22,7 @@ function esc(s) {
 function ago(ts) {
   if (!ts) return '';
   const m = Math.round((Date.now() - ts) / 60000);
-  if (m < 1) return 'à l\'instant';
+  if (m < 1) return "à l'instant";
   if (m < 60) return 'il y a ' + m + ' min';
   return 'il y a ' + Math.round(m / 60) + ' h';
 }
@@ -23,8 +31,17 @@ function stamp(ts) {
   if (!ts) return '';
   const d = new Date(ts);
   const p = (n) => String(n).padStart(2, '0');
-  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() +
-    ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  return (
+    p(d.getDate()) +
+    '/' +
+    p(d.getMonth() + 1) +
+    '/' +
+    d.getFullYear() +
+    ' ' +
+    p(d.getHours()) +
+    ':' +
+    p(d.getMinutes())
+  );
 }
 
 /** Badge animé (nb de commits distants) ou coche de validation si tout est synchro. */
@@ -59,8 +76,11 @@ function renderStatus(msg) {
     return;
   }
   if (state === 'no-answer') {
-    el.innerHTML = row('État',
-      'Aucune réponse de l’extension — ouvre la console du panneau', 'danger');
+    el.innerHTML = row(
+      'État',
+      'Aucune réponse de l’extension — ouvre la console du panneau',
+      'danger'
+    );
     updateSyncIndicator(0, false);
     return;
   }
@@ -92,12 +112,15 @@ function renderStatus(msg) {
   else lines.push(row('Branche', s.branch));
   if (!s.hasRemote) lines.push(row('Remote', 'Aucun — crée un repo GitHub', 'warn'));
   else if (s.remoteUrl) {
-    lines.push(row('Remote',
-      '<a class="status-link" data-url="' + s.remoteUrl + '">Voir sur GitHub ↗</a>'));
+    lines.push(
+      row('Remote', '<a class="status-link" data-url="' + s.remoteUrl + '">Voir sur GitHub ↗</a>')
+    );
   }
   // Dépôt cloud ↔ compte actif : nom, propriétaire, rôle (défini dans repo.js).
   if (typeof repoRows === 'function') {
-    repoRows(s).forEach(function (line) { lines.push(line); });
+    repoRows(s).forEach(function (line) {
+      lines.push(line);
+    });
   }
   if (s.hasRemote && s.checkedAt && !s.upstream) {
     lines.push(row('Distant', 'Aucune branche — pousse au moins une fois', 'warn'));
@@ -121,7 +144,8 @@ function renderStatus(msg) {
     lines.push(row('Dernier commit', 'Aucun commit en local', 'warn'));
   }
   if (s.checkedAt) lines.push(row('Vérifié', ago(s.checkedAt)));
-  if (s.opLabel) lines.push(row('Opération', esc(s.opLabel) + ' — à terminer ou annuler', 'danger'));
+  if (s.opLabel)
+    lines.push(row('Opération', esc(s.opLabel) + ' — à terminer ou annuler', 'danger'));
   if (s.conflicts > 0) lines.push(row('Conflits', s.conflicts + ' à résoudre', 'danger'));
   if (s.staged > 0) lines.push(row('Indexés', s.staged + ' fichier(s)', 'warn'));
   if (s.modified > 0) lines.push(row('Modifiés', s.modified + ' non commité(s)', 'warn'));
@@ -131,15 +155,32 @@ function renderStatus(msg) {
     if (s.remoteCommits && s.remoteCommits.length) {
       // La liste, elle aussi, dans son <div> : la zone d'état ne rend jamais un
       // élément nu (chaque bloc porte son propre espacement vertical).
-      lines.push('<div class="commit-block"><ul class="commit-list">' +
-        s.remoteCommits.map(function (c) {
-          return '<li><strong>' + esc(c.author) + '</strong> · ' +
-            esc(c.when) + ' — ' + esc(c.subject) + '</li>';
-        }).join('') + '</ul></div>');
+      lines.push(
+        '<div class="commit-block"><ul class="commit-list">' +
+          s.remoteCommits
+            .map(function (c) {
+              return (
+                '<li><strong>' +
+                esc(c.author) +
+                '</strong> · ' +
+                esc(c.when) +
+                ' — ' +
+                esc(c.subject) +
+                '</li>'
+              );
+            })
+            .join('') +
+          '</ul></div>'
+      );
     }
   }
-  const synced = s.modified === 0 && s.ahead === 0 && s.behind === 0 && s.hasRemote &&
-    !s.conflicts && !(s.checkedAt && !s.upstream);
+  const synced =
+    s.modified === 0 &&
+    s.ahead === 0 &&
+    s.behind === 0 &&
+    s.hasRemote &&
+    !s.conflicts &&
+    !(s.checkedAt && !s.upstream);
   if (synced) lines.push(row('Sync', 'À jour avec le cloud', 'ok'));
   el.innerHTML = lines.join('');
   el.querySelectorAll('.status-link').forEach(function (a) {

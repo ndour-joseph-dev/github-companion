@@ -6,12 +6,7 @@ import { handleError } from '../../core/errorHandler';
 import { getRemoteUrl } from '../../git/gitGuards';
 import { fetchAndCompare, RemoteCheckResult } from '../../git/remoteCheck';
 import { withGitLock } from '../../git/gitLock';
-import {
-  clearRemoteCheck,
-  getRemoteCheck,
-  rememberRemoteCheck,
-  RemoteCheckScope
-} from './store';
+import { clearRemoteCheck, getRemoteCheck, rememberRemoteCheck, RemoteCheckScope } from './store';
 
 /**
  * Dernier résultat de vérification, s'il décrit ENCORE le dépôt et le commit
@@ -39,22 +34,20 @@ async function checkUpdatesImpl(
 ): Promise<RemoteCheckResult | null> {
   const root = getWorkspaceRoot();
   if (!root) {
-    vscode.window.showErrorMessage('Ouvre d\'abord un dossier de projet.');
+    vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
     return null;
   }
 
   try {
     const git = new GitService(root);
     if (!(await git.isRepo())) {
-      vscode.window.showErrorMessage('Ce dossier n\'est pas un repo Git.');
+      vscode.window.showErrorMessage("Ce dossier n'est pas un repo Git.");
       return null;
     }
 
     const remoteUrl = await getRemoteUrl(git.raw(), 'origin');
     if (!remoteUrl) {
-      vscode.window.showErrorMessage(
-        'Aucun remote "origin". Crée ou lie un repo GitHub d\'abord.'
-      );
+      vscode.window.showErrorMessage('Aucun remote "origin". Crée ou lie un repo GitHub d\'abord.');
       return null;
     }
 
@@ -68,7 +61,7 @@ async function checkUpdatesImpl(
       {
         location: vscode.ProgressLocation.Notification,
         title: 'Vérification distante (sans modification locale)…',
-        cancellable: false
+        cancellable: false,
       },
       async () => fetchAndCompare(git.raw(), token)
     );
@@ -83,9 +76,7 @@ async function checkUpdatesImpl(
     } else if (result.behind === 0) {
       vscode.window.showInformationMessage('À jour avec le cloud.');
     } else {
-      vscode.window.showInformationMessage(
-        `${result.behind} commit(s) distant(s) à récupérer.`
-      );
+      vscode.window.showInformationMessage(`${result.behind} commit(s) distant(s) à récupérer.`);
     }
 
     return result;

@@ -8,7 +8,7 @@ const PATTERNS: Array<[RegExp, string, string]> = [
   [/\bgithub_pat_[A-Za-z0-9_]{20,}/g, '***', 'token GitHub (github_pat_…)'],
   [/(AUTHORIZATION:\s*basic\s+)[A-Za-z0-9+/=]+/gi, '$1***', "en-tête d'authentification"],
   [/(http\.extraHeader\s*=\s*)[^\s,]+/gi, '$1***', 'configuration git http.extraHeader'],
-  [/\/\/[^\s/@:]+:[^\s/@]+@/g, '//***@', 'identifiants dans une URL']
+  [/\/\/[^\s/@:]+:[^\s/@]+@/g, '//***@', 'identifiants dans une URL'],
 ];
 
 /** Où un secret a été intercepté (jamais la valeur, jamais le texte brut). */
@@ -48,6 +48,5 @@ export function redact(text: unknown, where = 'un message'): string {
  * sert avant d'afficher ou d'ouvrir une URL de remote.
  */
 export function stripCredentials(url: unknown): string {
-  return redact(url, "l'URL d'un remote")
-    .replace(/(https?:\/\/)[^\s/@:]+(:[^\s/@]*)?@/i, '$1');
+  return redact(url, "l'URL d'un remote").replace(/(https?:\/\/)[^\s/@:]+(:[^\s/@]*)?@/i, '$1');
 }

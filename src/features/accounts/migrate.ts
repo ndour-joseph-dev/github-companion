@@ -6,7 +6,7 @@ import {
   setActiveId,
   resolveProfile,
   getLegacyToken,
-  clearLegacyToken
+  clearLegacyToken,
 } from './store';
 
 // Une migration par session suffit : l'opération est idempotente.
@@ -32,7 +32,7 @@ export async function ensureMigrated(context: vscode.ExtensionContext): Promise<
     htmlUrl: p?.htmlUrl,
     repoCount: p?.repoCount,
     repos: p?.repos,
-    token: legacy
+    token: legacy,
   };
   await writeAccounts(context, [acc, ...accounts]);
   await setActiveId(context, acc.id);

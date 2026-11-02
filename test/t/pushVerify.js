@@ -24,7 +24,9 @@ const { gitEnv } = load('git/gitEnv.js');
   if (process.env.GIT_ASKPASS) {
     let blocked = false;
     try {
-      await requireFromRoot('simple-git')(dir).env({ ...process.env }).getRemotes();
+      await requireFromRoot('simple-git')(dir)
+        .env({ ...process.env })
+        .getRemotes();
     } catch (e) {
       blocked = /allowUnsafeAskPass|not permitted/.test(String(e && e.message));
     }

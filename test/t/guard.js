@@ -39,7 +39,11 @@ function conflict(dir) {
   a.eq(pf.ok, false, 'push refusé pendant une fusion');
   a.eq(pf.state.op, 'merge', 'état de fusion remonté');
   a.inc(vscode.__state.messages.at(-1).text, 'Fusion en cours', 'explication affichée');
-  a.eq((await readRepoState(git)).op, 'merge', 'la fusion est restée intacte (aucune action cachée)');
+  a.eq(
+    (await readRepoState(git)).op,
+    'merge',
+    'la fusion est restée intacte (aucune action cachée)'
+  );
 
   // 3. « Aider à annuler » exécute vraiment l’annulation (deux dialogues)
   vscode.__reply('warning', 'Aider à annuler');
@@ -77,7 +81,11 @@ function conflict(dir) {
   conflict(dir2);
   const git2 = simpleGit(dir2).env(gitEnv());
   vscode.__reply('warning', 'Compris');
-  a.eq((await preflight(dir2, git2, 'commit')).ok, false, 'commit refusé tant qu’il reste des conflits');
+  a.eq(
+    (await preflight(dir2, git2, 'commit')).ok,
+    false,
+    'commit refusé tant qu’il reste des conflits'
+  );
   a.eq((await readRepoState(git2)).op, 'merge', 'la fusion est intacte : aucun commit forcé');
 
   a.done('guard');

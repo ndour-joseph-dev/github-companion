@@ -19,7 +19,7 @@ const MARKERS: Array<[string, OpKind]> = [
   ['REVERT_HEAD', 'revert'],
   ['BISECT_LOG', 'bisect'],
   ['rebase-merge', 'rebase'],
-  ['rebase-apply', 'rebase']
+  ['rebase-apply', 'rebase'],
 ];
 
 /** Répertoire .git absolu (undefined si indéterminable). */
@@ -64,11 +64,31 @@ export interface StateAdvice {
 }
 
 const ADVICE: Record<OpKind, StateAdvice> = {
-  merge: { label: 'Fusion en cours', advice: 'Résous les conflits puis termine le commit, ou annule la fusion.', abort: ['merge', '--abort'] },
-  rebase: { label: 'Rebase en cours', advice: 'Termine (git rebase --continue) ou annule le rebase.', abort: ['rebase', '--abort'] },
-  'cherry-pick': { label: 'Cherry-pick en cours', advice: 'Résous puis continue, ou annule.', abort: ['cherry-pick', '--abort'] },
-  revert: { label: 'Revert en cours', advice: 'Résous puis continue, ou annule.', abort: ['revert', '--abort'] },
-  bisect: { label: 'Bisect en cours', advice: 'Termine (git bisect reset) ou annule.', abort: ['bisect', 'reset'] }
+  merge: {
+    label: 'Fusion en cours',
+    advice: 'Résous les conflits puis termine le commit, ou annule la fusion.',
+    abort: ['merge', '--abort'],
+  },
+  rebase: {
+    label: 'Rebase en cours',
+    advice: 'Termine (git rebase --continue) ou annule le rebase.',
+    abort: ['rebase', '--abort'],
+  },
+  'cherry-pick': {
+    label: 'Cherry-pick en cours',
+    advice: 'Résous puis continue, ou annule.',
+    abort: ['cherry-pick', '--abort'],
+  },
+  revert: {
+    label: 'Revert en cours',
+    advice: 'Résous puis continue, ou annule.',
+    abort: ['revert', '--abort'],
+  },
+  bisect: {
+    label: 'Bisect en cours',
+    advice: 'Termine (git bisect reset) ou annule.',
+    abort: ['bisect', 'reset'],
+  },
 };
 
 const NONE: StateAdvice = { label: 'Aucune opération en cours', advice: '' };

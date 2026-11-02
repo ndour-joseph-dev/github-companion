@@ -12,9 +12,7 @@ import type { AccountInfo } from './store';
  * Complète au passage les profils manquants (nom, page, nombre de dépôts,
  * liste des dépôts détenus).
  */
-export async function accountsForPanel(
-  context: vscode.ExtensionContext
-): Promise<AccountInfo[]> {
+export async function accountsForPanel(context: vscode.ExtensionContext): Promise<AccountInfo[]> {
   await ensureProfiles(context);
   const accounts = await listAccounts(context);
   const active = await getActiveAccount(context);
@@ -24,20 +22,15 @@ export async function accountsForPanel(
     active: a.id === active?.id,
     htmlUrl: a.htmlUrl,
     repoCount: a.repoCount,
-    repos: a.repos
+    repos: a.repos,
   }));
 }
 
 /** Annonce le compte désormais actif (retour utilisateur explicite). */
-async function announce(
-  context: vscode.ExtensionContext,
-  id: string
-): Promise<void> {
+async function announce(context: vscode.ExtensionContext, id: string): Promise<void> {
   const acc = (await listAccounts(context)).find((a) => a.id === id);
   if (acc) {
-    vscode.window.showInformationMessage(
-      `Compte actif : ${acc.login || 'Compte sans nom'}.`
-    );
+    vscode.window.showInformationMessage(`Compte actif : ${acc.login || 'Compte sans nom'}.`);
   }
 }
 

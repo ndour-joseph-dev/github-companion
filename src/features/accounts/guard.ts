@@ -63,12 +63,12 @@ export async function guardAccountSwitch(
         ? `« ${name} » n'a qu'un accès en LECTURE SEULE à ${repo.fullName}. ${by}`
         : `« ${name} » n'est pas propriétaire de ${repo.fullName} (accès collaborateur). ${by}`;
 
-  const known = (await listAccounts(context))
-    .find((a) => a.login && a.login.toLowerCase() === owner.toLowerCase());
+  const known = (await listAccounts(context)).find(
+    (a) => a.login && a.login.toLowerCase() === owner.toLowerCase()
+  );
   const useOwner = known && known.id !== targetId ? `Utiliser « ${label(known)} »` : undefined;
-  const keep = access.role === 'collaborator' && access.canPush !== false
-    ? 'Continuer'
-    : 'Changer quand même';
+  const keep =
+    access.role === 'collaborator' && access.canPush !== false ? 'Continuer' : 'Changer quand même';
   // Pas d'item « Annuler » dans la liste : VS Code ajoute son propre bouton de
   // fermeture (« Annuler ») à tout dialogue modal — le nommer ici le ferait
   // apparaître deux fois, côte à côte.
@@ -99,6 +99,6 @@ export async function warnAccountRepoMismatch(
   vscode.window.showWarningMessage(
     `Attention : « ${label(match.account)} » n'est pas propriétaire du dépôt ouvert ` +
       `${match.repo.fullName} (propriétaire : « ${match.repo.owner} »). ` +
-      'Un push depuis ce compte visera un dépôt qui ne t\'appartient pas.'
+      "Un push depuis ce compte visera un dépôt qui ne t'appartient pas."
   );
 }

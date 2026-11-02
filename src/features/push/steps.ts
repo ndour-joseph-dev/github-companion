@@ -38,7 +38,7 @@ export async function finishPush(
     ok: !remote || remote === local,
     before,
     after: local,
-    detail: `origin/${branch} · ${detail}`
+    detail: `origin/${branch} · ${detail}`,
   });
 
   if (remote && local && remote !== local) {

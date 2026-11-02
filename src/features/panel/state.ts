@@ -10,7 +10,8 @@ import { accountsForPanel, analyzeRepoMatch, getActiveAccount } from '../account
  */
 export async function settingsMessage(context: vscode.ExtensionContext) {
   const autoSync = vscode.workspace
-    .getConfiguration('githubCompanion').get<boolean>('autoSync', false);
+    .getConfiguration('githubCompanion')
+    .get<boolean>('autoSync', false);
   return { type: 'settings', autoSync, accounts: await accountsForPanel(context) };
 }
 
@@ -51,8 +52,8 @@ export async function enrichStatus(
     state: 'ok',
     data: {
       ...msg.data,
-      repo: { ...repo, role: match.access.role, canPush: match.access.canPush }
-    }
+      repo: { ...repo, role: match.access.role, canPush: match.access.canPush },
+    },
   };
 }
 

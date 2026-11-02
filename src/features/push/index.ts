@@ -18,7 +18,7 @@ export function runPush(context: vscode.ExtensionContext): Promise<void> {
 async function pushImpl(context: vscode.ExtensionContext): Promise<void> {
   const root = getWorkspaceRoot();
   if (!root) {
-    vscode.window.showErrorMessage('Ouvre d\'abord un dossier de projet.');
+    vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
     return;
   }
   const config = vscode.workspace.getConfiguration('githubCompanion');
@@ -27,7 +27,7 @@ async function pushImpl(context: vscode.ExtensionContext): Promise<void> {
   try {
     const git = new GitService(root);
     if (!(await git.isRepo())) {
-      vscode.window.showErrorMessage('Ce dossier n\'est pas encore un repo Git.');
+      vscode.window.showErrorMessage("Ce dossier n'est pas encore un repo Git.");
       return;
     }
     if (await isHeadDetached(git.raw())) {
@@ -41,7 +41,9 @@ async function pushImpl(context: vscode.ExtensionContext): Promise<void> {
 
     const remoteUrl = await getRemoteUrl(git.raw(), 'origin');
     if (!remoteUrl) {
-      vscode.window.showErrorMessage('Aucun remote "origin". Utilise "Créer un repo GitHub" d\'abord.');
+      vscode.window.showErrorMessage(
+        'Aucun remote "origin". Utilise "Créer un repo GitHub" d\'abord.'
+      );
       return;
     }
 
@@ -87,7 +89,7 @@ async function pushImpl(context: vscode.ExtensionContext): Promise<void> {
       {
         location: vscode.ProgressLocation.Notification,
         title: `Envoi vers origin/${branch}…`,
-        cancellable: false
+        cancellable: false,
       },
       async (progress) => {
         progress.report({ message: 'Push en cours…' });

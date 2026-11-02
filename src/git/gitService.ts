@@ -55,7 +55,7 @@ export class GitService {
 
   async addRemote(name: string, url: string): Promise<void> {
     const remotes = await this.git.getRemotes(true);
-    if (remotes.some(r => r.name === name)) {
+    if (remotes.some((r) => r.name === name)) {
       await this.git.remote(['set-url', name, url]);
     } else {
       await this.git.addRemote(name, url);
@@ -81,7 +81,7 @@ export class GitService {
     return {
       committed: true,
       summary: `${count} fichier(s) : ${preview}`,
-      files
+      files,
     };
   }
 

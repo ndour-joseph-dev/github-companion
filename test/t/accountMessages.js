@@ -20,8 +20,8 @@ function vault(accounts) {
       },
       delete: async (k) => {
         delete mem[k];
-      }
-    }
+      },
+    },
   };
 }
 
@@ -50,7 +50,7 @@ const guard = load('features/accounts/guard.js');
 
   const context = vault([
     { id: 'mon-compte', login: 'mon-compte', token: TOKEN },
-    { id: 'proprio', login: 'proprio', token: TOKEN }
+    { id: 'proprio', login: 'proprio', token: TOKEN },
   ]);
 
   vscode.__state.messages = [];
@@ -61,37 +61,53 @@ const guard = load('features/accounts/guard.js');
   a.eq(modal.level, 'warning', 'l’avertissement est un dialogue modal de niveau warning');
   a.inc(modal.text, 'mon-compte', 'le message nomme le compte CHOISI (login lu, jamais figé)');
   a.inc(modal.text, 'proprio/depot-dalton', 'le message nomme le dépôt du dossier ouvert');
-  a.inc(modal.text, "d'après l'URL du remote",
-    'la provenance du nom de propriétaire est explicitée (ce n’est pas le compte actif)');
-  a.inc(modal.text, 'dépôt supprimé',
-    'un 404 n’est pas présenté comme un refus certain (les deux cas sont nommés)');
-  a.inc(modal.actions.join(' | '), 'Utiliser « proprio »',
-    'le compte propriétaire déjà enregistré est proposé par son login réel');
+  a.inc(
+    modal.text,
+    "d'après l'URL du remote",
+    'la provenance du nom de propriétaire est explicitée (ce n’est pas le compte actif)'
+  );
+  a.inc(
+    modal.text,
+    'dépôt supprimé',
+    'un 404 n’est pas présenté comme un refus certain (les deux cas sont nommés)'
+  );
+  a.inc(
+    modal.actions.join(' | '),
+    'Utiliser « proprio »',
+    'le compte propriétaire déjà enregistré est proposé par son login réel'
+  );
   // Deux items seulement : VS Code ajoute lui-même le bouton de fermeture
   // (« Annuler ») à tout dialogue modal. Le déclarer ici le doublerait.
   a.eq(modal.actions.length, 2, 'deux items d’action : « Utiliser … » et « Changer quand même »');
-  a.eq(modal.actions.filter((x) => x === 'Annuler').length, 0,
-    'aucun item « Annuler » déclaré (sinon deux boutons « Annuler » côte à côte)');
+  a.eq(
+    modal.actions.filter((x) => x === 'Annuler').length,
+    0,
+    'aucun item « Annuler » déclaré (sinon deux boutons « Annuler » côte à côte)'
+  );
   a.ok(!modal.text.includes(TOKEN), 'aucun token ne peut apparaître dans un message');
 
   // Le bouton « Utiliser … » bascule vers le compte propriétaire (décision
   // rendue à l'appelant, qui seul écrit le compte actif).
   vscode.__reply('warning', 'Utiliser « proprio »');
-  a.eq(await guard.guardAccountSwitch(context, 'mon-compte'), 'proprio',
-    'le bouton « Utiliser » renvoie le compte propriétaire');
+  a.eq(
+    await guard.guardAccountSwitch(context, 'mon-compte'),
+    'proprio',
+    'le bouton « Utiliser » renvoie le compte propriétaire'
+  );
 
   // Fermer le dialogue = annulation : VS Code renvoie undefined quand on clique
   // son bouton de fermeture (« Annuler ») ou qu'on appuie sur Échap. Aucune
   // réponse d'item n'est donc programmée ici.
-  a.eq(await guard.guardAccountSwitch(context, 'mon-compte'), undefined,
-    'fermer le dialogue (annulation) laisse le compte actif inchangé');
+  a.eq(
+    await guard.guardAccountSwitch(context, 'mon-compte'),
+    undefined,
+    'fermer le dialogue (annulation) laisse le compte actif inchangé'
+  );
 
   // Aucun nom de compte en dur dans ce qui est publié (commentaires mis à part :
   // les exemples de documentation ne s'affichent jamais).
   const forbidden = /joseph|nour-?dev|dalton|octocat/i;
-  const strip = (code) => code
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|\s)\/\/.*$/gm, '$1');
+  const strip = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
   const hits = [];
   const walk = (dirPath, depth = 0) => {
     // Arborescence bornée : la récursion lit des fichiers, elle ne doit jamais
@@ -108,8 +124,11 @@ const guard = load('features/accounts/guard.js');
   };
   walk(path.join(ROOT, 'src'));
   walk(path.join(ROOT, 'media'));
-  a.eq(hits.length, 0,
-    'aucun nom de compte en dur dans le code publié — trouvés : ' + hits.join(', '));
+  a.eq(
+    hits.length,
+    0,
+    'aucun nom de compte en dur dans le code publié — trouvés : ' + hits.join(', ')
+  );
 
   a.done('accountMessages');
 })().catch((error) => {

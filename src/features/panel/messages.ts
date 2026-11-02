@@ -26,8 +26,12 @@ export interface PanelHost {
 export async function handlePanelMessage(msg: any, host: PanelHost): Promise<void> {
   try {
     switch (msg.type) {
-      case 'ready': await host.pushState(); return; // le webview vient de se charger
-      case 'initLocalRepo': await runInitLocalRepo(); break;
+      case 'ready':
+        await host.pushState();
+        return; // le webview vient de se charger
+      case 'initLocalRepo':
+        await runInitLocalRepo();
+        break;
       case 'createRepo':
         await runCreateRepo(host.context);
         forgetRepoAccess(); // le remote vient peut-être de changer de propriétaire
@@ -35,9 +39,15 @@ export async function handlePanelMessage(msg: any, host: PanelHost): Promise<voi
       case 'commit':
         await runCommit(msg.message, () => host.post({ type: 'clearCommitMessage' }), host.context);
         break;
-      case 'push': await runPush(host.context); break;
-      case 'pull': await runPull(host.context); break;
-      case 'checkUpdates': await runCheckUpdates(host.context); break;
+      case 'push':
+        await runPush(host.context);
+        break;
+      case 'pull':
+        await runPull(host.context);
+        break;
+      case 'checkUpdates':
+        await runCheckUpdates(host.context);
+        break;
       case 'refresh':
         // La liste des dépôts est distante : un dépôt a pu être créé ou supprimé
         // sur GitHub sans que le dossier local en sache quoi que ce soit. On
@@ -50,7 +60,8 @@ export async function handlePanelMessage(msg: any, host: PanelHost): Promise<voi
         await host.sendSettings();
         break;
       case 'setAutoSync':
-        await vscode.workspace.getConfiguration('githubCompanion')
+        await vscode.workspace
+          .getConfiguration('githubCompanion')
           .update('autoSync', !!msg.value, vscode.ConfigurationTarget.Global);
         return;
       case 'openExternal': {
@@ -62,6 +73,8 @@ export async function handlePanelMessage(msg: any, host: PanelHost): Promise<voi
     await host.refreshStatus();
     await updateStatusBar();
   } catch (err: any) {
-    vscode.window.showErrorMessage(`GitHub Companion : ${redact(err?.message ?? err, 'le panneau')}`);
+    vscode.window.showErrorMessage(
+      `GitHub Companion : ${redact(err?.message ?? err, 'le panneau')}`
+    );
   }
 }

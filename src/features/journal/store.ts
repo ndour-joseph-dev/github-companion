@@ -36,9 +36,6 @@ export async function recordOp(
 }
 
 /** Dernière entrée d'une opération donnée (la plus récente). */
-export function lastEntry(
-  context: vscode.ExtensionContext,
-  op: string
-): JournalEntry | undefined {
+export function lastEntry(context: vscode.ExtensionContext, op: string): JournalEntry | undefined {
   return [...readJournal(context)].reverse().find((e) => e.op === op);
 }

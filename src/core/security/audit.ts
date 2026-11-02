@@ -25,7 +25,7 @@ function globalFiles(): Surface[] {
     ['~/.git-credentials', path.join(home, '.git-credentials')],
     ['~/.netrc', path.join(home, '.netrc')],
     ['config git global', path.join(xdg, 'git', 'config')],
-    ['credentials git global', path.join(xdg, 'git', 'credentials')]
+    ['credentials git global', path.join(xdg, 'git', 'credentials')],
   ];
   const out: Surface[] = [];
   for (const [where, file] of list) {
@@ -51,7 +51,11 @@ export function collectSurfaces(): Surface[] {
     .map(([k, v]) => `${k}=${v}`)
     .join('\n');
   if (env) {
-    out.push({ surface: 'Environnement du process', where: 'variables GIT/GITHUB/TOKEN', text: env });
+    out.push({
+      surface: 'Environnement du process',
+      where: 'variables GIT/GITHUB/TOKEN',
+      text: env,
+    });
   }
   const cfg = vscode.workspace.getConfiguration('githubCompanion');
   out.push({
@@ -60,8 +64,8 @@ export function collectSurfaces(): Surface[] {
     text: JSON.stringify({
       defaultBranch: cfg.get('defaultBranch'),
       defaultVisibility: cfg.get('defaultVisibility'),
-      autoSync: cfg.get('autoSync')
-    })
+      autoSync: cfg.get('autoSync'),
+    }),
   });
   return out;
 }

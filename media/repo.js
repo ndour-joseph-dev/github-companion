@@ -5,7 +5,9 @@
 /** Compte actuellement sélectionné (liste fournie par accounts.js). */
 function activeAccount() {
   if (typeof accountList === 'undefined') return undefined;
-  return accountList.filter(function (a) { return a.active; })[0];
+  return accountList.filter(function (a) {
+    return a.active;
+  })[0];
 }
 
 /** Échappement sûr dans un attribut (guillemets compris). */
@@ -50,8 +52,11 @@ function roleRow(repo) {
   }
   if (repo.role === 'admin') return row('Rôle', 'Administrateur du dépôt (organisation)', 'ok');
   if (repo.role === 'owner' || mine) return row('Rôle', 'Propriétaire', 'ok');
-  return row('Propriétaire',
-    esc(owner) + ' — compte actif différent : ' + activeBadge(login), 'warn');
+  return row(
+    'Propriétaire',
+    esc(owner) + ' — compte actif différent : ' + activeBadge(login),
+    'warn'
+  );
 }
 
 /**
@@ -70,8 +75,11 @@ function matchRow(repo) {
   if (repo.role === 'none') {
     return row('Correspondance', 'non — accès refusé ou dépôt supprimé', 'danger');
   }
-  return row('Correspondance',
-    'non — dépôt de « ' + esc(owner) + ' », compte actif : ' + activeBadge(login), 'warn');
+  return row(
+    'Correspondance',
+    'non — dépôt de « ' + esc(owner) + ' », compte actif : ' + activeBadge(login),
+    'warn'
+  );
 }
 
 /** Lignes d'état du dépôt cloud ; vide si le remote n'est pas exploitable. */

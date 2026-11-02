@@ -14,7 +14,7 @@ import { validateRepoName } from './validateRepoName';
 export async function runCreateRepo(context: vscode.ExtensionContext): Promise<void> {
   const root = getWorkspaceRoot();
   if (!root) {
-    vscode.window.showErrorMessage('Ouvre d\'abord un dossier de projet.');
+    vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
     return;
   }
 
@@ -43,11 +43,11 @@ export async function runCreateRepo(context: vscode.ExtensionContext): Promise<v
 
   const name = await vscode.window.showInputBox({
     title: 'Nom du dépôt GitHub',
-    prompt: 'Quel nom veux-tu donner à ce dépôt ? (ce n\'est PAS le token)',
+    prompt: "Quel nom veux-tu donner à ce dépôt ? (ce n'est PAS le token)",
     placeHolder: 'ex : mon-super-projet',
     value: folderName,
     ignoreFocusOut: true,
-    validateInput: validateRepoName
+    validateInput: validateRepoName,
   });
   if (!name) return;
 
@@ -61,12 +61,16 @@ export async function runCreateRepo(context: vscode.ExtensionContext): Promise<v
   const defaultVisibility = config.get<string>('defaultVisibility', 'private');
   const visibilityPick = await vscode.window.showQuickPick(['private', 'public'], {
     title: 'Visibilité du dépôt',
-    placeHolder: `Par défaut : ${defaultVisibility}`
+    placeHolder: `Par défaut : ${defaultVisibility}`,
   });
   const isPrivate = (visibilityPick ?? defaultVisibility) === 'private';
 
   await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Notification, title: 'GitHub Companion', cancellable: false },
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: 'GitHub Companion',
+      cancellable: false,
+    },
     async (progress) => {
       try {
         const github = new GitHubService(token);
@@ -76,7 +80,7 @@ export async function runCreateRepo(context: vscode.ExtensionContext): Promise<v
         progress.report({ message: `Création de « ${name.trim()} »…` });
         const { cloneUrl, htmlUrl } = await github.createRepo({
           name: name.trim(),
-          isPrivate
+          isPrivate,
         });
 
         progress.report({ message: 'Configuration du remote…' });

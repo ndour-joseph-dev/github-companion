@@ -41,7 +41,7 @@ export async function guardStagedSecrets(git: SimpleGit): Promise<boolean> {
     scan.contentHits.length > 0
       ? `lignes ajoutées ressemblant à des identifiants dans : ${scan.contentHits.join(', ')}`
       : '',
-    scan.truncated ? '(analyse partielle : diff volumineux)' : ''
+    scan.truncated ? '(analyse partielle : diff volumineux)' : '',
   ]
     .filter(Boolean)
     .join(' — ');

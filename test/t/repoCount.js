@@ -15,8 +15,8 @@ const { GitHubService } = load('github/githubService.js');
 const OCTO = {
   login: 'octo',
   html_url: 'https://github.com/octo',
-  public_repos: 2,       // les forks publics n'y sont pas comptés
-  total_private_repos: 0
+  public_repos: 2, // les forks publics n'y sont pas comptés
+  total_private_repos: 0,
 };
 
 /** Service GitHub branché sur un client simulé (aucun réseau, aucun token réel). */
@@ -24,21 +24,20 @@ function service(profile, list) {
   const svc = new GitHubService('ghp_token_de_test');
   svc.octokit = {
     users: { getAuthenticated: async () => ({ data: profile }) },
-    repos: { listForAuthenticatedUser: list }
+    repos: { listForAuthenticatedUser: list },
   };
   return svc;
 }
 
 /** En-tête « Link » d'une page d'API, tel que GitHub le renvoie. */
-const link = (query) =>
-  '<https://api.github.com/user/repos?' + query + '>; rel="last"';
+const link = (query) => '<https://api.github.com/user/repos?' + query + '>; rel="last"';
 
 (async () => {
   // 1. Trois dépôts détenus, dont UN FORK PUBLIC : l'ancien calcul en annonçait
   // deux, et c'est ce que le panneau affichait au lieu des trois du profil.
   let svc = service(OCTO, async () => ({
     data: [{ full_name: 'octo/a' }, { full_name: 'octo/b' }, { full_name: 'octo/fork' }],
-    headers: {}
+    headers: {},
   }));
   let p = await svc.getProfile();
   a.eq(p.login, 'octo', 'le profil porte le nom du compte');
@@ -48,7 +47,7 @@ const link = (query) =>
   // 2. Liste nettoyée : ni doublon, ni entrée sans nom.
   svc = service(OCTO, async () => ({
     data: [{ full_name: 'octo/a' }, { full_name: 'octo/a' }, { full_name: '' }, {}],
-    headers: {}
+    headers: {},
   }));
   p = await svc.getProfile();
   a.eq(p.repos, ['octo/a'], 'les dépôts en double ou sans nom sont écartés');
@@ -61,7 +60,7 @@ const link = (query) =>
     calls++;
     return {
       data: [{ full_name: 'octo/a' }, { full_name: 'octo/b' }],
-      headers: { link: '<https://api.github.com/user/repos?per_page=100&page=1>; rel="first"' }
+      headers: { link: '<https://api.github.com/user/repos?per_page=100&page=1>; rel="first"' },
     };
   });
   p = await svc.getProfile();
@@ -78,7 +77,7 @@ const link = (query) =>
     }
     return {
       data: Array.from({ length: 100 }, (_, i) => ({ full_name: 'octo/r' + i })),
-      headers: { link: link('per_page=100&page=2') }
+      headers: { link: link('per_page=100&page=2') },
     };
   });
   p = await svc.getProfile();
@@ -103,8 +102,8 @@ const link = (query) =>
   svc = service(OCTO, async () => ({
     data: [{ full_name: 'octo/a' }],
     headers: {
-      link: '<https://api.github.com/user/repos?page=' + '9'.repeat(40000) + '; rel="last"'
-    }
+      link: '<https://api.github.com/user/repos?page=' + '9'.repeat(40000) + '; rel="last"',
+    },
   }));
   const debut = Date.now();
   p = await svc.getProfile();
@@ -123,4 +122,3 @@ const link = (query) =>
   console.error('✗ exception hors assertions :', error);
   process.exit(1);
 });
-

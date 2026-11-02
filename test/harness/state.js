@@ -12,7 +12,7 @@ const state = {
   statusItems: [],
   config: {}, // réglages githubCompanion.*
   folders: [], // workspaceFolders
-  commands: new Map()
+  commands: new Map(),
 };
 
 function reset() {
@@ -56,7 +56,7 @@ function makeStatusItem() {
     hide() {
       this.visible = false;
     },
-    dispose() {}
+    dispose() {},
   };
   state.statusItems.push(item);
   return item;

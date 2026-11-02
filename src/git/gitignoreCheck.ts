@@ -17,10 +17,7 @@ export function hasGitignore(root: string): boolean {
 }
 
 export function hasReadme(root: string): boolean {
-  return (
-    fs.existsSync(path.join(root, 'README.md')) ||
-    fs.existsSync(path.join(root, 'readme.md'))
-  );
+  return fs.existsSync(path.join(root, 'README.md')) || fs.existsSync(path.join(root, 'readme.md'));
 }
 
 export function createBasicGitignore(root: string): void {

@@ -8,18 +8,17 @@ import { label } from './store';
  * AVANT que git n'échoue — et avant qu'un commit ne parte vers le dépôt d'un
  * autre compte. Hors ligne (rôle inconnu), on ne bloque jamais.
  */
-export async function confirmPushAllowed(
-  context: vscode.ExtensionContext
-): Promise<boolean> {
+export async function confirmPushAllowed(context: vscode.ExtensionContext): Promise<boolean> {
   const match = await analyzeRepoMatch(context); // compte actif
   if (!match) return true; // aucun dépôt cloud lié : rien à vérifier
   const { account, repo, access } = match;
   if (access.role === 'owner' || access.role === 'admin' || access.role === 'unknown') return true;
   if (access.role === 'collaborator' && access.canPush !== false) return true; // légitime
 
-  const cause = access.role === 'none'
-    ? 'n\'a aucun accès au dépôt'
-    : 'n\'a qu\'un accès en LECTURE SEULE au dépôt';
+  const cause =
+    access.role === 'none'
+      ? "n'a aucun accès au dépôt"
+      : "n'a qu'un accès en LECTURE SEULE au dépôt";
   const choice = await vscode.window.showWarningMessage(
     `« ${label(account)} » ${cause} ${repo.fullName} ` +
       `(propriétaire : « ${repo.owner} »). Le push va échouer : ` +

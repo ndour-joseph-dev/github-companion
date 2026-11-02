@@ -32,9 +32,7 @@ export interface RepoStatus {
 }
 
 function toWebUrl(remoteUrl: string): string {
-  return remoteUrl
-    .replace(/^git@([^:]+):/, 'https://$1/')
-    .replace(/\.git$/, '');
+  return remoteUrl.replace(/^git@([^:]+):/, 'https://$1/').replace(/\.git$/, '');
 }
 
 export async function buildStatus(git: SimpleGit): Promise<RepoStatus> {
@@ -89,7 +87,6 @@ export async function buildStatus(git: SimpleGit): Promise<RepoStatus> {
     remoteCommits: remote?.commits,
     checkedAt: remote?.checkedAt,
     hasTracking: remote ? remote.hasTracking : !!status.tracking,
-    upstream: remote?.upstream
+    upstream: remote?.upstream,
   };
 }
-

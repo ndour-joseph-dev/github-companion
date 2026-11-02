@@ -38,7 +38,11 @@ const { withGitLock, staleLock } = load('git/gitLock.js');
   fs.utimesSync(lock, old, old);
   a.eq(typeof staleLock(dir), 'string', 'verrou ancien signalé');
   a.ok(fs.existsSync(lock), 'le verrou n’a jamais été supprimé par l’extension');
-  a.eq(staleLock(path.join(dir, 'inexistant')), undefined, 'aucun verrou si le dossier n’existe pas');
+  a.eq(
+    staleLock(path.join(dir, 'inexistant')),
+    undefined,
+    'aucun verrou si le dossier n’existe pas'
+  );
 
   a.done('lock');
 })().catch((error) => {
