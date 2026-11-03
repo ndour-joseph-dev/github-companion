@@ -52,6 +52,17 @@ identifiable, et l'extension peut être installée depuis un `.vsix` ou publiée
   l'interface retirée de la documentation — chacun de ces cas fait échouer la
   suite.
 
+### Corrigé
+
+- **Mettre à jour bloqué sur des branches divergentes** : le pull était lancé dès
+  qu'il y avait des commits distants, sans regarder les commits locaux non
+  poussés. Git répondait alors `fatal : Besoin de spécifier comment réconcilier
+  des branches divergentes` et rien ne se passait — alors que le cas est banal
+  (une modification faite directement sur GitHub). Un dialogue propose désormais
+  **Rebaser mes commits** ou **Fusionner** ; fermer le dialogue ne touche à rien,
+  et le choix est transmis à git explicitement (`--rebase` / `--no-rebase`), donc
+  un `pull.rebase` réglé sur le poste ne peut pas le contredire.
+
 ## [0.0.14] - 2026-10-15
 
 Un dépôt GitHub supprimé **puis remplacé** ne laisse plus ses traces : l'état

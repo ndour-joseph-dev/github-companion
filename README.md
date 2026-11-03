@@ -28,7 +28,12 @@ toggle **Sync auto**.
   _non-fast-forward_ de git qui protège : rien n'est écrasé, et l'écart est dit.
 - **Mettre à jour** : `git pull` des commits distants — bouton placé **sous**
   **Vérifier les mises à jour** (`git fetch` seul, aucun fichier local modifié),
-  en haut du panneau, sous le titre _Mises à jour_.
+  en haut du panneau, sous le titre _Mises à jour_. Si le dépôt porte **aussi**
+  des commits locaux non poussés, git refuserait de réconcilier tout seul : un
+  dialogue propose alors **Rebaser mes commits** (historique linéaire) ou
+  **Fusionner** (commit de fusion), et fermer le dialogue ne modifie rien. Le
+  choix est transmis à git en clair (`--rebase` / `--no-rebase`) : il ne dépend
+  pas du `pull.rebase` réglé sur le poste.
 
 ## Le panneau
 
@@ -133,6 +138,9 @@ code (vérifié par un test automatisé).
   **désindexer** ces fichiers (sans jamais les supprimer du disque).
 - **Récupération prudente** : `git pull` avec des modifications locales → avertissement
   avant d'agir (git refuse d'écraser : tes fichiers ne sont jamais perdus).
+- **Branches divergentes** : commits locaux **et** distants en attente → git refuse de
+  choisir à ta place. L'extension demande **Rebaser mes commits** ou **Fusionner**
+  avant de toucher au dépôt ; fermer le dialogue le laisse tel quel.
 - **Vérification après push** : le commit local est comparé au commit réellement présent
   sur le cloud. En cas d'écart, l'extension le dit au lieu d'afficher « push réussi ».
 - **Historique + annulation sûre** (`GitHub Companion: Historique des actions`) : liste
