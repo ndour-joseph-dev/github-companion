@@ -4,16 +4,50 @@ import { getWorkspaceRoot } from '../../core/workspace';
 import { getOrPromptToken } from '../accounts';
 import { handleError } from '../../core/errorHandler';
 import { isHeadDetached, getRemoteUrl } from '../../git/gitGuards';
-import { fetchAndCompare } from '../../git/remoteCheck';
 import { clearLastRemoteCheck } from '../checkUpdates';
 import { withGitLock } from '../../git/gitLock';
 import { localHead } from '../../git/remoteHead';
 import { preflight } from '../guards';
 import { recordOp } from '../journal';
+import { fetchAndPull, describeStrategy } from './steps';
 
 /** Une récupération = une action utilisateur, sous verrou. */
 export function runPull(context: vscode.ExtensionContext): Promise<void> {
   return withGitLock(() => pullImpl(context));
+}
+
+/**
+ * Toutes les conditions d'un pull, vérifiées avant de demander le moindre
+ * token : chaque refus dit quoi faire.
+ */
+async function ensureReady(
+  context: vscode.ExtensionContext,
+  root: string,
+  git: GitService
+): Promise<{ token: string; branch: string } | undefined> {
+  if (!(await git.isRepo())) {
+    vscode.window.showErrorMessage("Ce dossier n'est pas un repo Git.");
+    return undefined;
+  }
+  if (await isHeadDetached(git.raw())) {
+    vscode.window.showErrorMessage('HEAD détaché : reviens sur une branche avant.');
+    return undefined;
+  }
+  if (!(await getRemoteUrl(git.raw(), 'origin'))) {
+    vscode.window.showErrorMessage('Aucun remote "origin".');
+    return undefined;
+  }
+  if (!(await preflight(root, git.raw(), 'pull')).ok) return undefined;
+
+  const token = await getOrPromptToken(context);
+  if (!token) {
+    vscode.window.showWarningMessage('Aucun token fourni, pull annulé.');
+    return undefined;
+  }
+  const branch = vscode.workspace
+    .getConfiguration('githubCompanion')
+    .get<string>('defaultBranch', 'main');
+  return { token, branch };
 }
 
 async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
@@ -25,52 +59,12 @@ async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
 
   try {
     const git = new GitService(root);
-    if (!(await git.isRepo())) {
-      vscode.window.showErrorMessage("Ce dossier n'est pas un repo Git.");
-      return;
-    }
-    if (await isHeadDetached(git.raw())) {
-      vscode.window.showErrorMessage('HEAD détaché : reviens sur une branche avant.');
-      return;
-    }
+    const ready = await ensureReady(context, root, git);
+    if (!ready) return;
 
-    const remoteUrl = await getRemoteUrl(git.raw(), 'origin');
-    if (!remoteUrl) {
-      vscode.window.showErrorMessage('Aucun remote "origin".');
-      return;
-    }
-
-    const pf = await preflight(root, git.raw(), 'pull');
-    if (!pf.ok) return;
-
-    const token = await getOrPromptToken(context);
-    if (!token) {
-      vscode.window.showWarningMessage('Aucun token fourni, pull annulé.');
-      return;
-    }
-
-    const defaultBranch = vscode.workspace
-      .getConfiguration('githubCompanion')
-      .get<string>('defaultBranch', 'main');
-
-    // Fetch + comparaison frais, puis pull, le tout sous un indicateur visible.
     const before = await localHead(git.raw());
-    const result = await vscode.window.withProgress(
-      {
-        location: vscode.ProgressLocation.Notification,
-        title: 'Synchronisation avec le cloud…',
-        cancellable: false,
-      },
-      async (progress) => {
-        progress.report({ message: 'Récupération des références distantes…' });
-        const res = await fetchAndCompare(git.raw(), token);
-        if (res.upstream && res.behind > 0) {
-          progress.report({ message: `Récupération de ${res.behind} commit(s)…` });
-          await git.pullWithToken(token, defaultBranch);
-        }
-        return res;
-      }
-    );
+    const done = await fetchAndPull(git, ready.token, ready.branch);
+    if (!done) return; // dialogue fermé : le dépôt n'a pas été touché
     clearLastRemoteCheck();
     await recordOp(context, {
       at: Date.now(),
@@ -78,22 +72,22 @@ async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
       ok: true,
       before,
       after: await localHead(git.raw()),
-      detail: `${result.behind} commit(s) reçus`,
+      detail: `${done.behind} commit(s) reçus${done.strategy ? ` · ${done.strategy}` : ''}`,
     });
 
-    if (!result.upstream) {
+    if (!done.upstream) {
       vscode.window.showWarningMessage(
         "Aucune branche distante à récupérer. Pousse au moins une fois d'abord."
       );
       return;
     }
-    if (result.behind === 0) {
+    if (done.behind === 0) {
       vscode.window.showInformationMessage('Déjà à jour : rien à récupérer.');
       return;
     }
-
     vscode.window.showInformationMessage(
-      `Mise à jour réussie : ${result.behind} commit(s) récupéré(s) depuis le cloud.`
+      `Mise à jour réussie : ${done.behind} commit(s) récupéré(s) depuis le cloud` +
+        `${describeStrategy(done.strategy)}.`
     );
   } catch (err: any) {
     handleError('pull', err);

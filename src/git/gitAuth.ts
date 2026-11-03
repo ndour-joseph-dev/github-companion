@@ -68,15 +68,24 @@ export async function pushWithAuth(git: SimpleGit, token: string, branch: string
   }
 }
 
-export async function pullWithAuth(git: SimpleGit, token: string, branch: string): Promise<void> {
+export async function pullWithAuth(
+  git: SimpleGit,
+  token: string,
+  branch: string,
+  strategy: 'merge' | 'rebase' | undefined
+): Promise<void> {
   const remotes = await git.getRemotes();
   if (remotes.length === 0) throw new Error('Aucun remote configuré.');
   const status = await git.status();
+  // Sur des branches divergentes, git exige une stratégie. Les deux options
+  // sont explicites pour l'emporter sur un `pull.rebase` réglé sur le poste :
+  // le choix fait dans le dialogue ne doit pas être contredit par la config.
+  const how = strategy === 'rebase' ? ['--rebase'] : strategy === 'merge' ? ['--no-rebase'] : [];
   // Sans tracking configuré, "git pull" échoue : on précise origin + branche.
   if (status.tracking) {
-    await authRaw(git, token, ['pull']);
+    await authRaw(git, token, ['pull', ...how]);
   } else {
-    await authRaw(git, token, ['pull', 'origin', branch]);
+    await authRaw(git, token, ['pull', ...how, 'origin', branch]);
   }
 }
 

@@ -89,8 +89,12 @@ export class GitService {
     await pushWithAuth(this.git, token, branch);
   }
 
-  async pullWithToken(token: string, branch: string): Promise<void> {
-    await pullWithAuth(this.git, token, branch);
+  async pullWithToken(
+    token: string,
+    branch: string,
+    strategy: 'merge' | 'rebase' | undefined
+  ): Promise<void> {
+    await pullWithAuth(this.git, token, branch, strategy);
   }
 
   raw(): SimpleGit {
