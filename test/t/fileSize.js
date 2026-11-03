@@ -17,14 +17,7 @@ const EXTENSIONS = ['.ts', '.js', '.css', '.html'];
 const IGNORES = ['node_modules', 'out', 'coverage', '.vscode-test', '.rigour'];
 
 /** Dette gelée à l'introduction de la règle. Chaque entrée est un découpage à faire. */
-const DETTE = [
-  'media/accounts.js',
-  'media/panel.css',
-  'media/panel.html',
-  'test/t/accountsRefresh.js',
-  'test/t/modalButtons.js',
-  'test/t/panelHost.js',
-];
+const DETTE = ['media/accounts.js', 'media/panel.css', 'media/panel.html'];
 
 /** Nombre de lignes, compté comme `wc -l` (un saut de ligne final ne compte pas). */
 function compter(fichier) {

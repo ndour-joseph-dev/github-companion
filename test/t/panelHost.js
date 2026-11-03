@@ -1,108 +1,23 @@
-// Panneau côté EXTENSION (host) : ordre des envois et visibilité des pannes.
-// Le bug d'origine était ici : l'état des comptes partait en premier, une panne
-// (réseau, stockage) faisait échouer l'envoi et la carte d'état restait vide,
-// sans le moindre message. Ces tests verrouillent « le panneau n'est jamais muet ».
-const path = require('path');
-const { load, vscode, ROOT, OUT } = require('../harness/load');
+// Ce que le host envoie au panneau : l'etat git part AVANT les comptes, les
+// comptes partent sans token, et une panne (coffre, reseau) devient un
+// diagnostic visible au lieu d'une liste vide muette.
+const { vscode } = require('../harness/load');
 const a = require('../harness/assert');
 const G = require('../harness/git');
-
-const { GithubCompanionViewProvider } = load('features/panel/index.js', true);
-// Instance de features/accounts/store.js DÉJÀ chargée par le panneau : c'est
-// celle-là qu'il faut nourrir. Un load() de plus en créerait une seconde,
-// sans lien avec le provider, et le faux profil ne serait jamais vu.
-const store = require(path.join(OUT, 'features/accounts/store.js'));
-
-/** Faux token : ne doit apparaître NI au webview NI dans une notification. */
-const FAKE_TOKEN = 'ghp_' + 'A'.repeat(36);
-const SECRET_FAIL = `stockage des secrets indisponible (${FAKE_TOKEN})`;
-
-/** Vue webview simulée : tout ce que le host envoie est capturé. */
-function fakeView() {
-  const view = {
-    visible: true,
-    posted: [],
-    webview: {
-      html: '',
-      options: {},
-      cspSource: 'vscode-webview://test',
-      asWebviewUri: (uri) => uri,
-      postMessage(msg) {
-        view.posted.push(msg);
-        return Promise.resolve(true);
-      },
-      onDidReceiveMessage(cb) {
-        view.onMessage = cb;
-        return { dispose() {} };
-      },
-    },
-    onDidChangeVisibility(cb) {
-      view.onVisibility = cb;
-      return { dispose() {} };
-    },
-    onDidDispose(cb) {
-      view.onDispose = cb;
-      return { dispose() {} };
-    },
-  };
-  return view;
-}
-
-/**
- * Contexte minimal. `secretsFail` simule un stockage des secrets en panne :
- * c'est par là que la liste des comptes peut échouer (disque, coffre verrouillé).
- * `accounts` amorce des comptes déjà enregistrés (avec leur token).
- */
-function fakeContext(options) {
-  const opts = options || {};
-  // Coffre-fort clé par clé, comme VS Code : ce que l'extension écrit est
-  // relu tel quel (sans quoi un rafraîchissement ne serait pas observable).
-  const mem = {};
-  if (opts.accounts) mem['githubCompanion.accounts'] = JSON.stringify(opts.accounts);
-  return {
-    subscriptions: [],
-    extensionUri: { fsPath: ROOT, toString: () => 'file://' + ROOT },
-    secrets: {
-      get: async (k) => {
-        if (opts.secretsFail) throw new Error(opts.secretsFail);
-        return mem[k];
-      },
-      store: async (k, v) => {
-        mem[k] = v;
-      },
-      delete: async (k) => {
-        delete mem[k];
-      },
-    },
-    globalState: {
-      get: (k) => mem['g:' + k],
-      update: async (k, v) => {
-        mem['g:' + k] = v;
-      },
-    },
-    workspaceState: {
-      get: (k) => mem['w:' + k],
-      update: async (k, v) => {
-        mem['w:' + k] = v;
-      },
-    },
-  };
-}
-
-/** Suite des messages envoyés, type (+ état) : l'ordre est significatif. */
-const kinds = (view) => view.posted.map((m) => m.type + (m.state ? ':' + m.state : ''));
-const lastStatus = (view) => view.posted.filter((m) => m.type === 'status').pop();
-const errors = () => vscode.__state.messages.filter((m) => m.level === 'error').map((m) => m.text);
-
-/** Attend qu'une condition devienne vraie (rafraîchissement de fond du host). */
-async function waitFor(cond, ms = 500) {
-  const end = Date.now() + ms;
-  while (Date.now() < end && !cond()) await new Promise((r) => setTimeout(r, 5));
-  return cond();
-}
+const {
+  GithubCompanionViewProvider,
+  store,
+  FAKE_TOKEN,
+  SECRET_FAIL,
+  fakeView,
+  fakeContext,
+  kinds,
+  lastStatus,
+  errors,
+} = require('../harness/host');
 
 (async () => {
-  // 1. Aucun dossier ouvert : l'état git part AVANT les comptes.
+  // 1. Aucun dossier ouvert : l'etat git part AVANT les comptes.
   vscode.__reset();
   const provider = new GithubCompanionViewProvider(fakeContext());
   const view = fakeView();
@@ -203,60 +118,9 @@ async function waitFor(cond, ms = 500) {
     'l’état git local est arrivé avant la panne des comptes'
   );
 
-  // 5. « ready » du webview (rechargement) : l'état repart en entier.
-  const before = view4.posted.length;
-  await view4.onMessage({ type: 'ready' });
-  a.ok(view4.posted.length > before, 'un « ready » du webview relance l’état complet');
-  a.eq(kinds(view4).slice(before)[0], 'status:ok', 'le rechargement recommence par l’état git');
-
-  // 6. Retour de visibilité : rafraîchissement de fond (masqué : rien du tout).
-  view4.visible = false;
-  const hidden = view4.posted.length;
-  await view4.onVisibility();
-  a.eq(view4.posted.length, hidden, 'une vue masquée ne reçoit aucun message');
-  view4.visible = true;
-  await view4.onVisibility();
-  a.ok(
-    await waitFor(() => view4.posted.length > hidden),
-    'une vue réaffichée récupère son état (promesse non attendue par VS Code)'
-  );
-
-  // 7. Vue détruite : le host n'écrit plus dans une webview morte.
-  view4.onDispose();
-  const disposed = view4.posted.length;
-  await repo.pushState();
-  a.eq(view4.posted.length, disposed, 'après destruction, le host n’envoie plus rien');
-
-  // 8. Bouton « Rafraîchir » : des dépôts supprimés sur GitHub disparaissent de
-  // l'état au lieu de rester affichés (trois dépôts fantômes qui survivaient à la
-  // fermeture et à la réouverture de l'éditeur, et que « Vérifier les mises à
-  // jour » — un git fetch — ne pouvait pas rafraîchir).
-  store.resolveProfile = async () => ({ login: 'alice', repoCount: 0, repos: [] });
-  const before8 = view2.posted.length;
-  await view2.onMessage({ type: 'refresh' });
-  const settings8 = view2.posted
-    .slice(before8)
-    .filter((m) => m.type === 'settings')
-    .pop();
-  a.ok(view2.posted.length > before8, 'un « refresh » du webview renvoie l’état au panneau');
-  a.ok(!!settings8, 'la liste des comptes repart après un rafraîchissement demandé');
-  a.eq(
-    settings8.accounts[0].repos,
-    [],
-    'les dépôts supprimés sur GitHub disparaissent au lieu de rester affichés'
-  );
-  a.eq(settings8.accounts[0].repoCount, 0, 'le compteur de dépôts suit la liste rafraîchie');
-  a.ok(
-    vscode.__state.messages.some((m) => m.level === 'info' && m.text.indexOf('Dépôts à jour') > -1),
-    'le rafraîchissement demandé est annoncé à l’utilisateur'
-  );
-  a.ok(
-    view2.posted.every((m) => JSON.stringify(m).indexOf(FAKE_TOKEN) === -1),
-    'même après un rafraîchissement, aucun message ne contient le token'
-  );
-
   a.done('panelHost');
 })().catch((error) => {
   console.error('✗ exception hors assertions :', error);
   process.exit(1);
 });
+
