@@ -97,7 +97,11 @@ const {
       "case 'refresh'",
       'le bouton du panneau a son message côté extension'
     );
-    a.inc(read('media/panel.html'), 'id="btn-refresh"', 'le bouton existe dans le panneau');
+    a.inc(
+      read('media/panel.html') + read('media/panel-accounts.html'),
+      'id="btn-refresh"',
+      'le bouton existe dans le panneau'
+    );
     a.incCode(read('media/accounts.js'), "getElementById('btn-refresh')", 'le bouton est câblé');
     a.inc(
       read('package.json'),

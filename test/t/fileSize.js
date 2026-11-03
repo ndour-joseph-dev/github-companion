@@ -16,8 +16,13 @@ const RACINES = ['src', 'test', 'scripts', 'media'];
 const EXTENSIONS = ['.ts', '.js', '.css', '.html'];
 const IGNORES = ['node_modules', 'out', 'coverage', '.vscode-test', '.rigour'];
 
-/** Dette gelée à l'introduction de la règle. Chaque entrée est un découpage à faire. */
-const DETTE = ['media/accounts.js', 'media/panel.css', 'media/panel.html'];
+/**
+ * Dette gelée à l'introduction de la règle. Vide aujourd'hui : plus aucun
+ * fichier ne dépasse le plafond. Toute nouvelle entrée ici est un aveu de
+ * découpage non fait — à éviter, et à retirer dès que le fichier repasse sous
+ * la cible.
+ */
+const DETTE = [];
 
 /** Nombre de lignes, compté comme `wc -l` (un saut de ligne final ne compte pas). */
 function compter(fichier) {

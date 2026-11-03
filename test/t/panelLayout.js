@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(media, f), 'utf8');
 // Commentaires retirés : un commentaire ne doit compter ni comme règle ni comme
 // sélecteur (les explications citent parfois :last-child, width: 100%, etc.).
 const sheet = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
-const panelCss = sheet(read('panel.css'));
+const panelCss = sheet(['panel.css', 'status.css'].map(read).join('\n'));
 const accountsCss = sheet(read('accounts.css'));
 
 // Bloc de règles d'un sélecteur seul. Ancré en début de ligne : « button » ne

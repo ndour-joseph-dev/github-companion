@@ -15,7 +15,7 @@ a.ok(
   'les scripts du panneau se chargent sans erreur — ' +
     p.errors.map((e) => e.file + ' → ' + e.error.message).join(' | ')
 );
-a.eq(SCRIPTS.length, 4, 'les quatre scripts du panneau sont chargés');
+a.eq(SCRIPTS.length, 6, 'les six scripts du panneau sont chargés');
 a.ok(
   typeof p.element('btn-pull').onclick === 'function',
   'le bouton « Mettre à jour » est câblé dès le chargement'

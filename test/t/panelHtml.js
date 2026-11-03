@@ -5,9 +5,10 @@ const a = require('../harness/assert');
 
 const media = path.join(ROOT, 'media');
 const read = (f) => fs.readFileSync(path.join(media, f), 'utf8');
-const html = read('panel.html');
+// Le HTML complet : panel.html et le groupe « comptes » que loadHtml.ts insère.
+const html = require('../harness/panelSource').panelHtml();
 const js = read('panel.js');
-const accountsJs = read('accounts.js');
+const accountsJs = ['repo-list.js', 'accounts-view.js', 'accounts.js'].map(read).join('\n');
 const statusJs = read('status.js');
 
 // Groupe « comptes » du haut : bornes explicites (jusqu'à la zone d'état).
@@ -38,7 +39,7 @@ a.incCode(
 );
 // Compte actif ≠ propriétaire du dépôt : badge rouge, pas une parenthèse qu'on
 // ne remarque pas (les deux noms se lisaient comme une seule identité).
-const css = fs.readFileSync(path.join(media, 'panel.css'), 'utf8');
+const css = ['panel.css', 'status.css', 'accounts.css'].map(read).join('\n');
 const repoJs = read('repo.js');
 a.inc(repoJs, 'activeBadge', 'le nom du compte actif est badgé dans l’état du dépôt');
 a.inc(repoJs, 'class="account-badge"', 'le badge est posé autour du login du compte actif');

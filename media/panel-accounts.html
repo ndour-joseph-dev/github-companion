@@ -1,0 +1,133 @@
+<!-- Groupe « comptes » du panneau : sélecteur, état du compte actif et
+     actions de gestion. Extrait de panel.html (plafond de 200 lignes) et
+     inséré par loadHtml.ts à la place du jeton __ACCOUNTS_HTML__. -->
+    <div class="accounts">
+      <span class="accounts-label" id="account-label">Compte</span>
+      <div class="dropdown">
+        <button
+          id="account-select"
+          class="dropdown-toggle"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="account-menu"
+          aria-labelledby="account-label"
+          title="Compte GitHub (créer / pousser / tirer)"
+          disabled
+        >
+          <span id="account-current" class="dropdown-value">Aucun compte</span>
+          <svg class="dropdown-chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M8 11.2 3.3 6.5l.7-.7L8 9.8l4-4 .7.7z" />
+          </svg>
+        </button>
+        <ul
+          id="account-menu"
+          class="dropdown-menu"
+          role="listbox"
+          aria-labelledby="account-label"
+          hidden
+        ></ul>
+      </div>
+      <div class="accounts-actions">
+        <div class="group-title">Gestion des comptes</div>
+        <button
+          id="btn-add-account"
+          class="secondary"
+          title="Enregistrer le token d’un autre compte GitHub (le nouveau devient actif)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M4 22h12v-2H4V8H2v12c0 1.103.897 2 2 2z" fill="currentColor" />
+            <path
+              d="M20 2H8c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2V4c0-1.103-.897-2-2-2zm-2 9h-3v3h-2v-3h-3V9h3V6h2v3h3v2z"
+              fill="currentColor"
+            /></svg
+          >Ajouter un compte
+        </button>
+        <button
+          id="btn-token"
+          class="secondary"
+          title="Enregistrer un nouveau token pour le compte sélectionné (crée le compte s’il n’en existe aucun)"
+        >
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="gcTokGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBBF24" />
+                <stop offset="100%" stop-color="#D97706" />
+              </linearGradient>
+              <linearGradient id="gcTokEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#D97706" />
+                <stop offset="100%" stop-color="#92400E" />
+              </linearGradient>
+              <filter id="gcTokShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow
+                  dx="0"
+                  dy="3"
+                  stdDeviation="3"
+                  flood-color="#000000"
+                  flood-opacity="0.25"
+                />
+              </filter>
+            </defs>
+            <g filter="url(#gcTokShadow)">
+              <ellipse cx="30" cy="35" rx="22" ry="20" fill="url(#gcTokEdge)" />
+              <ellipse
+                cx="30"
+                cy="31"
+                rx="22"
+                ry="20"
+                fill="url(#gcTokGlow)"
+                stroke="#FEF3C7"
+                stroke-width="1.5"
+              />
+              <ellipse
+                cx="30"
+                cy="31"
+                rx="15"
+                ry="13"
+                fill="none"
+                stroke="#FEF3C7"
+                stroke-width="1"
+                stroke-dasharray="3 3"
+                opacity="0.8"
+              />
+              <circle cx="30" cy="31" r="6" fill="none" stroke="#FEF3C7" stroke-width="1.5" />
+              <circle cx="30" cy="31" r="2" fill="#FEF3C7" />
+              <g transform="translate(43 16)">
+                <circle cx="0" cy="0" r="10" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5" />
+                <path
+                  d="M-4 0 H4 M0 -4 V4"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+              </g>
+            </g></svg
+          >Ajouter un token
+        </button>
+        <button
+          id="btn-refresh"
+          class="secondary"
+          title="Réinterroge GitHub : mets à jour la liste des dépôts (créés ou supprimés depuis le dernier chargement)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              fill="currentColor"
+              d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+            /></svg
+          >Rafraîchir
+        </button>
+        <button
+          id="btn-del-account"
+          class="secondary"
+          title="Supprimer le compte sélectionné et son token"
+        >
+          <svg viewBox="0 0 16 16">
+            <path
+              fill="currentColor"
+              d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"
+            /></svg
+          >Retirer ce compte
+        </button>
+      </div>
+    </div>

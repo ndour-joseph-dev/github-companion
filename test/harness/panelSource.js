@@ -7,7 +7,14 @@ const { ROOT } = require('./load');
 
 const MEDIA = path.join(ROOT, 'media');
 /** Scripts du panneau, dans l'ordre de chargement de media/panel.html. */
-const SCRIPTS = ['panel.js', 'status.js', 'repo.js', 'accounts.js'];
+const SCRIPTS = [
+  'panel.js',
+  'status.js',
+  'repo.js',
+  'repo-list.js',
+  'accounts-view.js',
+  'accounts.js',
+];
 
 /** ids câblés par les scripts du panneau (getElementById('x')), sans doublon. */
 function wiredIds() {
@@ -23,8 +30,18 @@ function wiredIds() {
 
 /** ids déclarés dans media/panel.html. */
 function htmlIds() {
-  const html = fs.readFileSync(path.join(MEDIA, 'panel.html'), 'utf8');
+  const html = panelHtml();
   return [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+}
+
+/**
+ * Le HTML complet du panneau, tel que loadHtml.ts le sert : le groupe « comptes »
+ * est inséré À LA PLACE du jeton, donc dans le bon ordre du DOM.
+ */
+function panelHtml() {
+  const page = fs.readFileSync(path.join(MEDIA, 'panel.html'), 'utf8');
+  const comptes = fs.readFileSync(path.join(MEDIA, 'panel-accounts.html'), 'utf8');
+  return page.replace('<!-- __ACCOUNTS_HTML__ -->', comptes);
 }
 
 /**
@@ -34,7 +51,7 @@ function htmlIds() {
  * le livre déjà masqué, et les tests d'ouverture/fermeture seraient faux.
  */
 function htmlAttrs() {
-  const html = fs.readFileSync(path.join(MEDIA, 'panel.html'), 'utf8');
+  const html = panelHtml();
   const out = {};
   for (const tag of html.matchAll(/<[a-z][^>]*?\sid="([^"]+)"([^>]*)>/gi)) {
     const attrs = {};
@@ -49,4 +66,12 @@ function htmlAttrs() {
 /** État initial du DOM lu une seule fois dans media/panel.html. */
 const INITIAL_ATTRS = htmlAttrs();
 
-module.exports = { SCRIPTS, MEDIA, wiredIds, htmlIds, htmlAttrs, INITIAL_ATTRS };
+module.exports = {
+  SCRIPTS,
+  MEDIA,
+  wiredIds,
+  htmlIds,
+  htmlAttrs,
+  panelHtml,
+  INITIAL_ATTRS,
+};

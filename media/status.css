@@ -1,0 +1,86 @@
+/* Zone d etat du panneau : branche, depot, dernier commit, commits distants.
+   Extraite de panel.css pour rester sous le plafond de 200 lignes. */
+
+.status {
+  font-size: 12px;
+  margin-bottom: 16px;
+  padding: 8px 10px;
+  background: var(--vscode-editor-background);
+  border: 1px solid var(--vscode-widget-border, #555);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Chaque information de la zone d'état est un <div> à elle : le rythme vertical
+   lui appartient (4 px en haut, 4 px en bas) au lieu de dépendre d'un gap du
+   conteneur. Les lignes se lisent une par une, sans se coller (le gap du parent
+   sépare les blocs : comptes, sélecteur de dépôts, état). */
+.status-row {
+  display: flex;
+  gap: 6px;
+  line-height: 1.4;
+  padding-block: 4px;
+}
+.status-row .label {
+  color: var(--vscode-descriptionForeground);
+  min-width: 90px;
+  flex-shrink: 0;
+}
+.status-row .label::after {
+  content: ' :';
+}
+.status-row .value {
+  word-break: break-word;
+}
+.status-row.warn .value {
+  color: var(--vscode-editorWarning-foreground, #cca700);
+}
+.status-row.danger .value {
+  color: var(--vscode-editorError-foreground, #f14c4c);
+}
+.status-row.ok .value {
+  color: var(--vscode-testing-iconPassed, #2ea043);
+}
+/* Compte actif qui n'est PAS le propriétaire du dépôt : badge rouge, pour que
+   les deux noms ne se lisent pas comme une seule identité (couleurs prises des
+   thèmes VS Code : lisibles en clair comme en sombre). */
+.account-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  border: 1px solid var(--vscode-inputValidation-errorBorder, #f14c4c);
+  /* Repli clair : hors thème VS Code (aperçu, capture), le fond reste sombre. */
+  color: var(--vscode-foreground, #ffffff);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-link {
+  color: var(--vscode-textLink-foreground, #3794ff);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.status-link:hover {
+  opacity: 0.85;
+}
+/* Liste des commits distants : elle aussi dans son <div> (même rythme vertical
+   que les lignes d'état), et alignée sur la colonne des valeurs. */
+.commit-block {
+  padding-block: 4px;
+}
+.commit-list {
+  margin: 0 0 0 96px;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+}
+.commit-list li {
+  margin-bottom: 2px;
+  line-height: 1.35;
+}
+.commit-list strong {
+  color: var(--vscode-foreground);
+  font-weight: 600;
+}
