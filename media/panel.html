@@ -160,9 +160,13 @@
       </button>
       <div class="commands">
         <ol>
+          <li>git fetch</li>
           <li>git push</li>
         </ol>
-        <div class="desc">Envoie les commits locaux.</div>
+        <div class="desc">
+          Compare avec le cloud avant d’envoyer : si le cloud a avancé, récupère
+          d’abord. Le fetch ne modifie aucun fichier local.
+        </div>
       </div>
       <label class="toggle-row" for="auto-sync">
         <input type="checkbox" id="auto-sync" />

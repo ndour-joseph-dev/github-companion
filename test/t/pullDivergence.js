@@ -60,6 +60,8 @@ const TOKEN = 'ghp_' + 'D'.repeat(36); // remote local : l'en-tête HTTP est ign
   function service(dir, calls) {
     return {
       raw: () => simpleGit(dir),
+      // Le fetch passe par l'instance bornée (plafond de temps) ; le pull, non.
+      net: () => simpleGit(dir),
       pullWithToken: async (token, branch, strategy) => {
         calls.push(strategy);
         await pullWithAuth(simpleGit(dir), token, branch, strategy);

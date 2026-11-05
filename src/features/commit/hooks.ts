@@ -34,5 +34,7 @@ export async function maybeAutoPush(context?: vscode.ExtensionContext): Promise<
   const autoSync = vscode.workspace
     .getConfiguration('githubCompanion')
     .get<boolean>('autoSync', false);
-  if (autoSync && context) await runPush(context);
+  // Sync auto : `verify: false` — un commit ne doit pas attendre un aller réseau,
+  // et le README annonce que ce push-là ne fait pas de fetch préalable.
+  if (autoSync && context) await runPush(context, { verify: false });
 }

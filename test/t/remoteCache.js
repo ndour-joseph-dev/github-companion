@@ -91,13 +91,14 @@ a.eq(
 // commit local. Branche absente du cloud (dépôt neuf) ou réseau injoignable :
 // pas de preuve, donc le push est tenté et git tranche.
 const pushSrc = fs.readFileSync(path.join(ROOT, 'src/features/push/index.ts'), 'utf8');
+const stepsSrc = fs.readFileSync(path.join(ROOT, 'src/features/push/steps.ts'), 'utf8');
 a.inc(
-  pushSrc,
-  'const distant = await remoteHead(git.raw(), token, branch)',
+  stepsSrc,
+  'const distant = await remoteHead(git, token, branch)',
   'le push demande au cloud le SHA réel de la branche'
 );
 a.inc(
-  pushSrc,
+  stepsSrc,
   'if (before && distant && before === distant)',
   '« rien à pousser » exige les DEUX SHA, identiques (preuve positive)'
 );
@@ -112,7 +113,7 @@ a.inc(
 );
 a.inc(
   pushSrc,
-  'getLastRemoteCheck({ remoteUrl, head: before })',
+  'getLastRemoteCheck({ remoteUrl: input.remoteUrl, head: input.before })',
   'le push ne reprend le verdict que pour ce dépôt et ce commit'
 );
 a.ok(
@@ -136,25 +137,36 @@ a.inc(
   'le HEAD fait partie du résultat transmis au panneau'
 );
 
-// 10. Transparence : ce que le push ne fait PAS doit être écrit noir sur blanc.
-// Un utilisateur ne peut pas deviner depuis l'interface que le push ne fait pas
-// de `fetch` : sans cette phrase, la question « vérifie-t-il le cloud avant
-// d'envoyer ? » reste sans réponse dans la doc.
+// 10. Transparence : ce que le push FAIT et ne fait pas est écrit noir sur
+// blanc. Un utilisateur ne peut pas deviner depuis l'interface que le push
+// interroge le cloud avant d'envoyer, ni que l'auto-sync en est dispensé.
 const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
 a.inc(
   readme,
-  "n'interroge pas le cloud avant d'envoyer",
-  'le README dit que le push ne vérifie pas le cloud avant d’envoyer'
+  "interrogé juste avant d'envoyer",
+  'le README dit que le push vérifie le cloud avant d’envoyer'
+);
+a.inc(
+  readme,
+  "Récupérer d'abord",
+  'le README nomme la seule issue proposée quand le cloud a avancé'
 );
 a.inc(
   readme,
   'ne peut donc pas se déclencher en auto-sync',
-  'le README dit que l’auto-sync n’a pas non plus d’avertissement de retard'
+  'le README dit que l’auto-sync n’a pas d’avertissement de retard'
 );
 a.inc(
   readme,
   'non-fast-forward',
-  'le README nomme ce qui protège réellement (le refus du serveur)'
+  'le README nomme le dernier rempart (le refus du serveur)'
 );
+
+// 11. Le périmètre de la vérification est verrouillé : elle est ON par défaut,
+// et l'auto-sync est le seul chemin qui s'en exempte (sinon un commit
+// attendrait un aller réseau).
+const hooksSrc = fs.readFileSync(path.join(ROOT, 'src/features/commit/hooks.ts'), 'utf8');
+a.inc(pushSrc, 'options.verify !== false', 'le push par défaut interroge le cloud');
+a.inc(hooksSrc, '{ verify: false }', 'la sync auto est le seul chemin exempté de fetch');
 
 a.done('remoteCache');

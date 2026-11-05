@@ -4,6 +4,63 @@ Toutes les évolutions notables de **GitHub Companion**. Le format suit
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions
 respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Modifié
+
+- **Le push interroge le cloud avant d'envoyer** (`git fetch` puis `git push`) :
+  le nombre de commits distants ne vient plus d'un verdict mémorisé (≤ 10 min) ni
+  de la référence `origin/*` du dernier `fetch`. Si le cloud a avancé, le push
+  **ne part pas** : un dialogue propose « Récupérer d'abord », qui enchaîne sur la
+  récupération (et sur son choix Fusionner / Rebaser en cas de divergence). Le
+  `fetch` ne déplace que les références distantes : aucun fichier local n'est
+  touché, donc cette vérification ne peut pas créer de conflit — seulement le
+  rendre visible avant qu'il n'arrive.
+- **Après « Récupérer d'abord », le push attend un nouveau clic** : la
+  récupération ne pousse rien, et son message parle de « mise à jour
+  réussie ». Une phrase le dit explicitement (« ton push n'est pas encore
+  parti »), pour qu'on ne croie pas le travail arrivé sur GitHub. Elle
+  n'apparaît pas si la récupération a été annulée — le rappel serait faux.
+- Le bouton Push affiche sous lui les deux commandes réellement exécutées
+  (`git fetch`, `git push`) et leur raison.
+- **Sync auto inchangé** : `verify: false` — un commit ne déclenche pas d'aller
+  réseau supplémentaire, et le README le dit.
+- **La classification réseau ne sert plus seulement au push** : **Vérifier les
+  mises à jour** et **Mettre à jour** affichent le même message (connexion,
+  lenteur, token) et interrogent le cloud via `GitService.net()`, donc avec le
+  plafond de 60 s. Un réseau muet ne fige plus le bouton plusieurs minutes sur
+  ces deux boutons non plus.
+
+### Ajouté
+
+- `src/core/network.ts` : un échec distant est **classé** (connexion, lenteur,
+  token) avant d'être raconté, pour que le message dise quoi corriger. Le
+  message cité est nettoyé (`redact`) avant affichage : une URL de remote
+  porteuse d'identifiants ne peut pas afficher le token à l'écran.
+- Plafond de 60 s sur la seule vérification préalable (`GitService.net()`) : un
+  réseau muet rend la main au lieu de figer le bouton. Le transfert lui-même
+  n'est pas borné, un push volumineux étant lent à juste titre.
+- **Le message distingue la lecture de l'envoi** : un `fetch` n'a rien pu
+  envoyer et l'affirme ; un push interrompu en cours de transfert reconnaît que
+  GitHub a peut-être reçu une partie, et invite à vérifier avant de réessayer
+  plutôt que de promettre que rien n'est parti.
+- La classification reconnaît les messages **réellement produits par git** —
+  remote injoignable (`Failed to connect … Could not connect to server`), même
+  quand git est localisé — et ne lit plus un numéro de port (`:4010`) comme un
+  code HTTP 401. Un refus du serveur (_non-fast-forward_) n'est jamais traduit
+  en panne de connexion.
+- Tests `test/t/network.js` (classification des échecs) et
+  `test/t/pushFresh.js` (dépôt neuf, rien à pousser, cloud en avance, local en
+  avance), `test/t/networkPaths.js` (message affiché selon le bouton, fetch
+  borné, câblage des trois chemins).
+
+### Corrigé
+
+- Un push lancé alors que le cloud avait avancé était refusé par git **après**
+  l'envoi tenté, avec un message technique (_non-fast-forward_). L'écart est
+  désormais constaté **avant**, et l'issue proposée ne demande plus de lire un
+  message d'erreur.
+
 ## [0.0.15] - 2026-10-16
 
 Première version **publiable** : les termes sont explicites, l'auteur est

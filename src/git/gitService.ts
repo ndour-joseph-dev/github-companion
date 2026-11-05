@@ -1,6 +1,7 @@
-import simpleGit, { SimpleGit } from 'simple-git';
+import simpleGit, { SimpleGit, SimpleGitOptions } from 'simple-git';
 import { pushWithAuth, pullWithAuth } from './gitAuth';
 import { gitEnv } from './gitEnv';
+import { NETWORK_TIMEOUT_MS } from '../core/network';
 
 /**
  * Enveloppe toutes les opérations Git locales.
@@ -99,5 +100,20 @@ export class GitService {
 
   raw(): SimpleGit {
     return this.git;
+  }
+
+  /**
+   * Instance réservée aux commandes de DIAGNOSTIC distant : elle porte un
+   * plafond de temps, pour qu'un réseau qui ne répond pas rende la main au lieu
+   * de figer le bouton. Le plugin `timeout` de simple-git existe au runtime
+   * (`setTimeout(kill, block)`) mais ne figure pas dans ses typings : d'où la
+   * conversion explicite, limitée à cette ligne.
+   */
+  net(): SimpleGit {
+    const options = {
+      baseDir: this.workspaceRoot,
+      timeout: { block: NETWORK_TIMEOUT_MS },
+    } as unknown as Partial<SimpleGitOptions>;
+    return simpleGit(options).env(gitEnv());
   }
 }

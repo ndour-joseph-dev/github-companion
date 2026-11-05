@@ -17,15 +17,22 @@ toggle **Sync auto**.
   Aucun commit ni push à cette étape.
 - **3. Commit local** : `git add .` + `git commit -m "…"`.
   Affiche les noms des fichiers inclus. Si **Sync auto** est coché → push aussi.
-- **4. Push vers le cloud** : envoie les commits en attente (premier push avec `-u`).
-  « Rien à pousser » n'est annoncé que si le cloud porte **déjà** le commit local :
-  un dépôt GitHub neuf et vide reçoit donc toujours son premier push, même si le
-  dossier était auparavant relié à un autre dépôt.
-  Le push n'interroge pas le cloud avant d'envoyer : le nombre de commits distants
-  en attente vient du dernier **Vérifier les mises à jour** (même dépôt, même
-  commit, moins de 10 minutes), sinon de la référence `origin/*` récupérée au
-  dernier `fetch`. Si le cloud a avancé entre-temps, c'est le refus
-  _non-fast-forward_ de git qui protège : rien n'est écrasé, et l'écart est dit.
+- **4. Push vers le cloud** : `git fetch` **puis** `git push` — le cloud est
+  interrogé juste avant d'envoyer, jamais il y a dix minutes. Si le cloud a
+  avancé, le push **ne part pas** : un dialogue propose « Récupérer d'abord »,
+  qui lance la mise à jour (et le choix Fusionner / Rebaser en cas de
+  divergence), puis le message dit que **le push n'est pas encore parti** —
+  il faut recliquer : la récupération ne pousse jamais à la place de
+  l'utilisateur. Le `fetch` ne déplace que les références distantes : aucun fichier
+  local n'est touché, donc cette vérification ne peut pas créer de conflit —
+  elle le rend visible avant qu'il n'arrive.
+  « Rien à pousser » n'est annoncé que si le cloud porte **déjà** le commit
+  local : un dépôt GitHub neuf et vide reçoit donc toujours son premier push,
+  même si le dossier était auparavant relié à un autre dépôt.
+  Si le réseau lâche, **aucun réessai** : un message dit si c'est la connexion,
+  la lenteur ou le token — et, pour un envoi interrompu en cours de route, il
+  prévient que GitHub a peut-être reçu une partie, au lieu d'affirmer que rien
+  n'est parti. Le refus _non-fast-forward_ du serveur reste le dernier rempart.
 - **Mettre à jour** : `git pull` des commits distants — bouton placé **sous**
   **Vérifier les mises à jour** (`git fetch` seul, aucun fichier local modifié),
   en haut du panneau, sous le titre _Mises à jour_. Si le dépôt porte **aussi**
@@ -34,6 +41,10 @@ toggle **Sync auto**.
   **Fusionner** (commit de fusion), et fermer le dialogue ne modifie rien. Le
   choix est transmis à git en clair (`--rebase` / `--no-rebase`) : il ne dépend
   pas du `pull.rebase` réglé sur le poste.
+  La question posée au cloud est **bornée à 60 s** : un réseau muet rend la main
+  avec un message sur la connexion, au lieu de laisser le bouton figé plusieurs
+  minutes. Le transfert des commits, lui, n'est pas borné — une grosse
+  récupération est lente à juste titre.
 
 ## Le panneau
 
@@ -141,6 +152,13 @@ code (vérifié par un test automatisé).
 - **Branches divergentes** : commits locaux **et** distants en attente → git refuse de
   choisir à ta place. L'extension demande **Rebaser mes commits** ou **Fusionner**
   avant de toucher au dépôt ; fermer le dialogue le laisse tel quel.
+- **Coupure réseau** : la cause est **classée avant d'être racontée** — pas de connexion,
+  lenteur, token refusé — pour que le message dise quoi corriger au lieu de citer la
+  sortie de git. Un `fetch` n'a rien pu envoyer et le dit ; un push interrompu en cours
+  de transfert reconnaît que GitHub a peut-être reçu une partie, et invite à vérifier
+  avant de réessayer. Aucun réessai automatique : insister sur un réseau absent ne fait
+  qu'attendre deux fois. Un refus du serveur (_non-fast-forward_, dépôt déjà existant)
+  garde son message propre — il n'est pas traduit en problème de connexion.
 - **Vérification après push** : le commit local est comparé au commit réellement présent
   sur le cloud. En cas d'écart, l'extension le dit au lieu d'afficher « push réussi ».
 - **Historique + annulation sûre** (`GitHub Companion: Historique des actions`) : liste
@@ -158,9 +176,10 @@ code (vérifié par un test automatisé).
 ## Sync auto
 
 Toggle sous le bouton Push. Désactivé par défaut.
-Quand activé : un commit local déclenche immédiatement un push. Ce push ne fait
-pas de `fetch` préalable : l'avertissement « N commits distants à récupérer »
-ne peut donc pas se déclencher en auto-sync. Ce qui reste : le refus
+Quand activé : un commit local déclenche immédiatement un push. C'est le **seul
+chemin sans vérification préalable** (aucun `fetch`) : l'avertissement « N
+commits distants à récupérer » ne peut donc pas se déclencher en auto-sync, et
+l'attente réseau ne s'ajoute pas à un commit. Ce qui reste : le refus
 _non-fast-forward_ du serveur, et la vérification d'après-push.
 
 ## Installation (dev)

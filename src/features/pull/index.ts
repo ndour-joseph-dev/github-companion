@@ -11,8 +11,9 @@ import { preflight } from '../guards';
 import { recordOp } from '../journal';
 import { fetchAndPull, describeStrategy } from './steps';
 
-/** Une récupération = une action utilisateur, sous verrou. */
-export function runPull(context: vscode.ExtensionContext): Promise<void> {
+/** Une récupération = une action utilisateur, sous verrou. Rend `true` si le
+ *  dépôt a été récupéré : le push enchaîné annonce alors ce qui reste à faire. */
+export function runPull(context: vscode.ExtensionContext): Promise<boolean> {
   return withGitLock(() => pullImpl(context));
 }
 
@@ -50,21 +51,21 @@ async function ensureReady(
   return { token, branch };
 }
 
-async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
+async function pullImpl(context: vscode.ExtensionContext): Promise<boolean> {
   const root = getWorkspaceRoot();
   if (!root) {
     vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
-    return;
+    return false;
   }
 
   try {
     const git = new GitService(root);
     const ready = await ensureReady(context, root, git);
-    if (!ready) return;
+    if (!ready) return false;
 
     const before = await localHead(git.raw());
     const done = await fetchAndPull(git, ready.token, ready.branch);
-    if (!done) return; // dialogue fermé : le dépôt n'a pas été touché
+    if (!done) return false; // dialogue fermé : le dépôt n'a pas été touché
     clearLastRemoteCheck();
     await recordOp(context, {
       at: Date.now(),
@@ -79,17 +80,21 @@ async function pullImpl(context: vscode.ExtensionContext): Promise<void> {
       vscode.window.showWarningMessage(
         "Aucune branche distante à récupérer. Pousse au moins une fois d'abord."
       );
-      return;
+      return false;
     }
     if (done.behind === 0) {
       vscode.window.showInformationMessage('Déjà à jour : rien à récupérer.');
-      return;
+      return true;
     }
     vscode.window.showInformationMessage(
       `Mise à jour réussie : ${done.behind} commit(s) récupéré(s) depuis le cloud` +
         `${describeStrategy(done.strategy)}.`
     );
+    return true;
   } catch (err: any) {
-    handleError('pull', err);
+    // Phase « fetch » : un pull ne fait que recevoir. Si le réseau lâche, rien
+    // n'est parti et aucune fusion n'est appliquée à moitié.
+    handleError('pull', err, 'fetch');
+    return false;
   }
 }

@@ -70,7 +70,10 @@ export async function fetchAndPull(
     },
     async (progress) => {
       progress.report({ message: 'Récupération des références distantes…' });
-      return fetchAndCompare(git.raw(), token);
+      // `net()` borne cette lecture : un réseau muet rend la main au lieu de
+      // laisser le bouton figé. Le transfert qui suit garde son instance
+      // normale — une grosse récupération est lente à juste titre.
+      return fetchAndCompare(git.net(), token);
     }
   );
 

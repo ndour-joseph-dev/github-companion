@@ -63,7 +63,9 @@ async function checkUpdatesImpl(
         title: 'Vérification distante (sans modification locale)…',
         cancellable: false,
       },
-      async () => fetchAndCompare(git.raw(), token)
+      // `net()` : plafond de temps sur cette commande distante. Sans lui, un
+      // réseau qui ne répond pas fige le bouton plusieurs minutes sans message.
+      async () => fetchAndCompare(git.net(), token)
     );
 
     // Rattaché au dépôt interrogé : un verdict d'un autre dépôt ne ressortira pas.
@@ -81,7 +83,9 @@ async function checkUpdatesImpl(
 
     return result;
   } catch (err: any) {
-    handleError('vérification distante', err);
+    // Phase « fetch » : cette commande ne fait que lire les références
+    // distantes, donc rien n'a pu être envoyé ni modifié.
+    handleError('vérification distante', err, 'fetch');
     return null;
   }
 }

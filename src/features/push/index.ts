@@ -1,105 +1,127 @@
 import * as vscode from 'vscode';
+import type { StatusResult } from 'simple-git';
 import { GitService } from '../../git/gitService';
 import { getWorkspaceRoot } from '../../core/workspace';
 import { getOrPromptToken, confirmPushAllowed } from '../accounts';
 import { handleError } from '../../core/errorHandler';
-import { isHeadDetached, hasNoCommitsYet, getRemoteUrl } from '../../git/gitGuards';
 import { getLastRemoteCheck, clearLastRemoteCheck } from '../checkUpdates';
 import { withGitLock } from '../../git/gitLock';
-import { localHead, remoteHead } from '../../git/remoteHead';
-import { preflight } from '../guards';
-import { confirmBehindPush, finishPush } from './steps';
+import { localHead } from '../../git/remoteHead';
+import { runPull } from '../pull';
+import { ensurePushReady } from './prepare';
+import { confirmBehindPush, nothingToPush, finishPush } from './steps';
+import { verifyBeforePush, PushVerdict } from './verify';
+
+type PushOptions = {
+  /**
+   * `false` pour l'enchaînement Sync auto : il ne fait pas de fetch préalable,
+   * donc aucune attente réseau ne s'ajoute à un commit. Sans cette vérification,
+   * l'avertissement de retard vient du dernier « Vérifier les mises à jour ».
+   */
+  verify?: boolean;
+};
 
 /** Un push = une action utilisateur, sous verrou (jamais deux en parallèle). */
-export function runPush(context: vscode.ExtensionContext): Promise<void> {
-  return withGitLock(() => pushImpl(context));
+export async function runPush(
+  context: vscode.ExtensionContext,
+  options: PushOptions = {}
+): Promise<void> {
+  const wantPull = await withGitLock(() => pushImpl(context, options.verify !== false));
+  // Hors verrou : le pull reprend le même verrou, l'appeler dedans le figerait.
+  if (wantPull && (await runPull(context))) {
+    // La récupération ne pousse rien, et son message parle de « mise à jour
+    // réussie » : sans cette phrase, on croirait que le clic Push a abouti.
+    vscode.window.showInformationMessage(
+      "Récupération terminée : ton push n'est pas encore parti. Clique de nouveau sur Push."
+    );
+  }
 }
 
-async function pushImpl(context: vscode.ExtensionContext): Promise<void> {
+/** Rend `true` quand le cloud a avancé : le push s'arrête, la récupération suit. */
+async function pushImpl(context: vscode.ExtensionContext, verify: boolean): Promise<boolean> {
   const root = getWorkspaceRoot();
   if (!root) {
     vscode.window.showErrorMessage("Ouvre d'abord un dossier de projet.");
-    return;
+    return false;
   }
-  const config = vscode.workspace.getConfiguration('githubCompanion');
-  const defaultBranch = config.get<string>('defaultBranch', 'main');
+  const defaultBranch = vscode.workspace
+    .getConfiguration('githubCompanion')
+    .get<string>('defaultBranch', 'main');
 
   try {
     const git = new GitService(root);
-    if (!(await git.isRepo())) {
-      vscode.window.showErrorMessage("Ce dossier n'est pas encore un repo Git.");
-      return;
-    }
-    if (await isHeadDetached(git.raw())) {
-      vscode.window.showErrorMessage('HEAD détaché : reviens sur une branche avant de pousser.');
-      return;
-    }
-    if (await hasNoCommitsYet(git.raw())) {
-      vscode.window.showErrorMessage('Aucun commit local. Fais d\'abord un "Commit local".');
-      return;
-    }
-
-    const remoteUrl = await getRemoteUrl(git.raw(), 'origin');
-    if (!remoteUrl) {
-      vscode.window.showErrorMessage(
-        'Aucun remote "origin". Utilise "Créer un repo GitHub" d\'abord.'
-      );
-      return;
-    }
-
-    const pf = await preflight(root, git.raw(), 'push');
-    if (!pf.ok) return;
+    const remoteUrl = await ensurePushReady(root, git);
+    if (!remoteUrl) return false;
 
     const status = await git.raw().status();
     const branch = status.current ?? defaultBranch;
     const before = await localHead(git.raw());
-    // Le verdict mémorisé ne ressort que s'il décrit ce dépôt ET ce commit.
-    const remote = getLastRemoteCheck({ remoteUrl, head: before });
-    const behind = remote ? remote.behind : status.behind;
-    if (!(await confirmBehindPush(behind))) return;
 
     const token = await getOrPromptToken(context);
     if (!token) {
       vscode.window.showWarningMessage('Aucun token fourni, push annulé.');
-      return;
+      return false;
     }
     // Filet de sécurité : le compte actif doit pouvoir pousser vers ce dépôt.
     if (!(await confirmPushAllowed(context))) {
       vscode.window.showWarningMessage('Push annulé : compte ou dépôt à vérifier.');
-      return;
+      return false;
     }
 
-    // « Rien à pousser » se PROUVE sur le cloud, jamais avec une référence
-    // locale : `status.ahead` compare à origin/<branche> déjà rapatriée, qui
-    // peut venir d'un autre dépôt (dépôt GitHub supprimé puis liaison à un
-    // dépôt neuf et vide) → l'extension refusait de pousser un dossier plein.
-    // Sans preuve (branche absente du cloud, réseau injoignable), on pousse :
-    // git répond « Everything up-to-date » s'il n'y a réellement rien.
-    const distant = await remoteHead(git.raw(), token, branch);
-    if (before && distant && before === distant) {
-      vscode.window.showInformationMessage(
-        'Rien à pousser : ton dépôt est déjà synchronisé avec le cloud.'
-      );
-      return;
-    }
+    const verdict = await preCheck({ verify, git, token, remoteUrl, branch, before, status });
+    if (verdict.action === 'pull') return true;
+    if (verdict.action === 'stop') return false;
 
-    // Feedback visible pendant l'envoi (un push GitHub prend quelques secondes) :
-    // sans cela, on croit à tort que le clic n'a rien fait et on reclique.
-    await vscode.window.withProgress(
-      {
-        location: vscode.ProgressLocation.Notification,
-        title: `Envoi vers origin/${branch}…`,
-        cancellable: false,
-      },
-      async (progress) => {
-        progress.report({ message: 'Push en cours…' });
-        await git.pushWithToken(token, branch);
-      }
-    );
+    await send(git, token, branch);
     clearLastRemoteCheck();
-    const ahead = status.tracking ? status.ahead : 0;
-    await finishPush(context, git.raw(), token, branch, before, ahead);
+    await finishPush(context, git.raw(), token, branch, before, verdict.ahead);
+    return false;
   } catch (err: any) {
-    handleError('push', err);
+    // Phase « push » : un envoi coupé en route a pu être reçu en partie — le
+    // message ne promet donc pas que rien n'est parti.
+    handleError('push', err, 'push');
+    return false;
   }
+}
+
+interface PreCheckInput {
+  verify: boolean;
+  git: GitService;
+  token: string;
+  remoteUrl: string;
+  branch: string;
+  before?: string;
+  status: StatusResult;
+}
+
+/** Ce qu'il faut savoir avant d'envoyer — et rien n'est encore envoyé ici. */
+async function preCheck(input: PreCheckInput): Promise<PushVerdict> {
+  if (input.verify) {
+    // Le cloud est interrogé MAINTENANT : une base qui a changé depuis dix
+    // minutes est vue, au lieu d'être découverte par un refus de git.
+    return verifyBeforePush(input.git, input.token);
+  }
+  // Sync auto : aucun fetch, donc l'avertissement vient du dernier verdict
+  // connu, et « rien à pousser » se prouve sur le cloud avant d'envoyer.
+  const remote = getLastRemoteCheck({ remoteUrl: input.remoteUrl, head: input.before });
+  const behind = remote ? remote.behind : input.status.behind;
+  if (!(await confirmBehindPush(behind))) return { action: 'stop' };
+  const nothing = await nothingToPush(input.git.raw(), input.token, input.branch, input.before);
+  if (nothing) return { action: 'stop' };
+  return { action: 'push', ahead: input.status.tracking ? input.status.ahead : 0 };
+}
+
+/** Envoi avec retour visible : sans cela, on croit que le clic n'a rien fait. */
+async function send(git: GitService, token: string, branch: string): Promise<void> {
+  await vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: `Envoi vers origin/${branch}…`,
+      cancellable: false,
+    },
+    async (progress) => {
+      progress.report({ message: 'Push en cours…' });
+      await git.pushWithToken(token, branch);
+    }
+  );
 }

@@ -17,6 +17,27 @@ export async function confirmBehindPush(behind: number): Promise<boolean> {
 }
 
 /**
+ * « Rien à pousser » exige une PREUVE : le cloud doit porter exactement le
+ * commit local. Branche absente du cloud (dépôt neuf et vide) ou réseau
+ * injoignable : pas de preuve, donc le push est tenté et git tranche.
+ */
+export async function nothingToPush(
+  git: SimpleGit,
+  token: string,
+  branch: string,
+  before: string | undefined
+): Promise<boolean> {
+  const distant = await remoteHead(git, token, branch);
+  if (before && distant && before === distant) {
+    vscode.window.showInformationMessage(
+      'Rien à pousser : ton dépôt est déjà synchronisé avec le cloud.'
+    );
+    return true;
+  }
+  return false;
+}
+
+/**
  * Vérifie APRÈS le push que le cloud a reçu exactement le commit local :
  * sans cela, un push « accepté » mais incomplet passerait pour un succès.
  * En cas d'écart on le dit clairement ; rien n'est modifié en local.
