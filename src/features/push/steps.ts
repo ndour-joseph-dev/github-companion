@@ -37,19 +37,29 @@ export async function nothingToPush(
   return false;
 }
 
+/** Tout ce que la vérification d'après-envoi a besoin de savoir. */
+interface FinishPushInput {
+  context: vscode.ExtensionContext | undefined;
+  git: SimpleGit;
+  token: string;
+  branch: string;
+  before: string | undefined;
+  ahead: number;
+}
+
 /**
  * Vérifie APRÈS le push que le cloud a reçu exactement le commit local :
  * sans cela, un push « accepté » mais incomplet passerait pour un succès.
  * En cas d'écart on le dit clairement ; rien n'est modifié en local.
  */
-export async function finishPush(
-  context: vscode.ExtensionContext | undefined,
-  git: SimpleGit,
-  token: string,
-  branch: string,
-  before: string | undefined,
-  ahead: number
-): Promise<void> {
+export async function finishPush({
+  context,
+  git,
+  token,
+  branch,
+  before,
+  ahead,
+}: FinishPushInput): Promise<void> {
   const local = await localHead(git);
   const remote = await remoteHead(git, token, branch);
   const detail = ahead > 0 ? `${ahead} commit(s)` : 'tous les commits';

@@ -74,7 +74,7 @@ async function pushImpl(context: vscode.ExtensionContext, verify: boolean): Prom
 
     await send(git, token, branch);
     clearLastRemoteCheck();
-    await finishPush(context, git.raw(), token, branch, before, verdict.ahead);
+    await finishPush({ context, git: git.raw(), token, branch, before, ahead: verdict.ahead });
     return false;
   } catch (err: any) {
     // Phase « push » : un envoi coupé en route a pu être reçu en partie — le

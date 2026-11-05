@@ -54,7 +54,14 @@ const { gitEnv } = load('git/gitEnv.js');
 
   // Succès vérifié : message de réussite, aucune fausse alerte
   vscode.__state.messages = [];
-  await finishPush(undefined, git, 'ghp_fake', 'main', sha, 1);
+  await finishPush({
+    context: undefined,
+    git,
+    token: 'ghp_fake',
+    branch: 'main',
+    before: sha,
+    ahead: 1,
+  });
   const ok = vscode.__state.messages.at(-1);
   a.eq(ok.level, 'info', 'push vérifié = information');
   a.inc(ok.text, 'vérifié sur le cloud', 'la vérification distante est annoncée');
@@ -70,7 +77,14 @@ const { gitEnv } = load('git/gitEnv.js');
   G.sh(dir, ['remote', 'set-url', 'origin', otherBare]);
 
   vscode.__state.messages = [];
-  await finishPush(undefined, git, 'ghp_fake', 'main', sha, 0);
+  await finishPush({
+    context: undefined,
+    git,
+    token: 'ghp_fake',
+    branch: 'main',
+    before: sha,
+    ahead: 0,
+  });
   const ko = vscode.__state.messages.at(-1);
   a.eq(ko.level, 'error', 'un push incomplet est signalé comme une erreur');
   a.inc(ko.text, 'Push incomplet', 'formulation explicite');
