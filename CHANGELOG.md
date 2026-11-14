@@ -53,6 +53,19 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
   `test/t/pushFresh.js` (dépôt neuf, rien à pousser, cloud en avance, local en
   avance), `test/t/networkPaths.js` (message affiché selon le bouton, fetch
   borné, câblage des trois chemins).
+- **Résoudre les conflits de fusion** (`githubCompanion.resolveConflicts`) : quand
+  `git merge` s'arrête, la commande liste les fichiers non fusionnés, explique
+  les trois lignes insérées par git (`<<<<<<<`, `=======`, `>>>>>>>`) et propose
+  de les ouvrir, de marquer un fichier résolu (`git add`) ou de terminer la
+  fusion. Le fichier est refusé tant qu'un marqueur subsiste — avec ses numéros
+  de ligne — et un contenu impossible à vérifier (binaire, illisible, trop gros)
+  demande une confirmation explicite avant d'être indexé. La fin de fusion
+  réutilise le message préparé par git (`--no-edit`), refuse de commiter s'il
+  reste un conflit, et vérifie que `MERGE_HEAD` a bien disparu. Un push tenté
+  pendant la fusion est refusé avec un bouton vers cette résolution.
+- `test/t/conflicts.js` et `test/t/conflictsUi.js` : conflit créé par un vrai
+  `git merge` dans un dépôt temporaire, puis résolution et commit de fusion
+  vérifiés (deux parents, arbre propre).
 
 ### Corrigé
 

@@ -49,4 +49,24 @@ function status(dir) {
   return sh(dir, ['status', '--porcelain']);
 }
 
-module.exports = { sh, tmpRepo, bare, write, commit, head, status };
+/**
+ * Fabrique une VRAIE fusion en conflit : une branche « autre » puis la branche
+ * courante modifient la même ligne, `git merge` s'arrête. Les marqueurs sont
+ * ceux que git écrit, pas une imitation — c'est ce que l'extension doit lire.
+ */
+function conflict(dir, file = 'a.txt') {
+  sh(dir, ['checkout', '-b', 'autre']);
+  write(dir, file, 'version-autre\n');
+  commit(dir, 'version autre');
+  sh(dir, ['checkout', 'main']);
+  write(dir, file, 'version-main\n');
+  commit(dir, 'version main');
+  try {
+    sh(dir, ['merge', 'autre']);
+  } catch {
+    /* conflit attendu : git sort en erreur, c'est le but */
+  }
+  return dir;
+}
+
+module.exports = { sh, tmpRepo, bare, write, commit, head, status, conflict };

@@ -6,20 +6,6 @@ const G = require('../harness/git');
 const simpleGit = requireFromRoot('simple-git');
 const { gitEnv } = load('git/gitEnv.js');
 
-function conflict(dir) {
-  G.sh(dir, ['checkout', '-b', 'autre', 'main']);
-  G.write(dir, 'a.txt', 'version-autre\n');
-  G.commit(dir, 'autre');
-  G.sh(dir, ['checkout', 'main']);
-  G.write(dir, 'a.txt', 'version-main\n');
-  G.commit(dir, 'main');
-  try {
-    G.sh(dir, ['merge', 'autre']);
-  } catch {
-    /* conflit attendu */
-  }
-}
-
 (async () => {
   const { preflight } = load('features/guards/preflight.js');
   const { readRepoState } = load('git/repoState.js');
@@ -33,7 +19,7 @@ function conflict(dir) {
   a.eq((await preflight(dir, git, 'pull')).ok, true, 'pull autorisé sur un dépôt propre');
 
   // 2. fusion en conflit : refus + explication (rien n'est exécuté)
-  conflict(dir);
+  G.conflict(dir);
   vscode.__reply('warning', 'Compris');
   let pf = await preflight(dir, git, 'push');
   a.eq(pf.ok, false, 'push refusé pendant une fusion');
@@ -78,7 +64,7 @@ function conflict(dir) {
   const dir2 = G.tmpRepo('guard2');
   G.write(dir2, 'a.txt', 'a\n');
   G.commit(dir2, 'init');
-  conflict(dir2);
+  G.conflict(dir2);
   const git2 = simpleGit(dir2).env(gitEnv());
   vscode.__reply('warning', 'Compris');
   a.eq(

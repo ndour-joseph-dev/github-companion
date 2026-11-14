@@ -6,6 +6,7 @@ import { runCreateRepo } from './features/createRepo';
 import { runCommitPrompt } from './features/commit';
 import { runPush } from './features/push';
 import { runPull } from './features/pull';
+import { runResolveConflicts } from './features/conflicts';
 import { runCheckUpdates } from './features/checkUpdates';
 import { resetToken, runAddAccount, runSwitchAccount, runRefresh } from './features/accounts';
 import { registerSecurityCommands } from './core/security';
@@ -50,6 +51,10 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand(
       'githubCompanion.pull',
       refresh(() => runPull(context))
+    ),
+    vscode.commands.registerCommand(
+      'githubCompanion.resolveConflicts',
+      refresh(() => runResolveConflicts(context))
     ),
     vscode.commands.registerCommand(
       'githubCompanion.checkUpdates',

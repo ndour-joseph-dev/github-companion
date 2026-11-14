@@ -60,6 +60,10 @@
         "title": "GitHub Companion: Vérifier les mises à jour"
       },
       {
+        "command": "githubCompanion.resolveConflicts",
+        "title": "GitHub Companion: Résoudre les conflits de fusion"
+      },
+      {
         "command": "githubCompanion.refresh",
         "title": "GitHub Companion: Rafraîchir les dépôts du compte",
         "icon": "$(refresh)"

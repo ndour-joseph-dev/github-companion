@@ -33,20 +33,14 @@ export async function preflight(root: string, git: SimpleGit, op: Op): Promise<P
   if (state.op) {
     // Un commit SANS conflit est justement la façon normale de terminer une fusion.
     if (op === 'commit' && state.conflicts === 0) return { ok: true, state };
-    const a = advice(state.op);
-    const choice = await vscode.window.showWarningMessage(
-      `${a.label} : ${a.advice} L'action « ${op} » a été interrompue pour ne rien casser.`,
-      { modal: true },
-      'Aider à annuler',
-      'Compris'
-    );
-    if (choice === 'Aider à annuler') await offerAbort(git, state);
+    await refuseBusy(git, op, state);
     return { ok: false, state };
   }
 
   if (state.conflicts > 0) {
     vscode.window.showErrorMessage(
-      `${state.conflicts} fichier(s) en conflit. Résous-les (ou annule la fusion) avant de continuer.`
+      `${state.conflicts} fichier(s) en conflit. Résous-les (ou annule la fusion) ` +
+        'avant de continuer.'
     );
     return { ok: false, state };
   }
@@ -66,4 +60,26 @@ export async function preflight(root: string, git: SimpleGit, op: Op): Promise<P
   }
 
   return { ok: true, state };
+}
+
+/**
+ * Opération git déjà en cours : on explique, et on ouvre une issue plutôt que
+ * de laisser l'utilisateur devant un refus sec. Une fusion en conflit mène en
+ * plus à la résolution guidée ; un rebase n'a que l'annulation pour l'instant.
+ */
+async function refuseBusy(git: SimpleGit, op: Op, state: RepoState): Promise<void> {
+  const kind = state.op;
+  if (!kind) return;
+  const a = advice(kind);
+  const resolve = kind === 'merge' ? ['Résoudre les conflits'] : [];
+  const choice = await vscode.window.showWarningMessage(
+    `${a.label} : ${a.advice} L'action « ${op} » a été interrompue pour ne rien casser.`,
+    { modal: true },
+    ...resolve,
+    'Aider à annuler',
+    'Compris'
+  );
+  if (choice === 'Résoudre les conflits') {
+    await vscode.commands.executeCommand('githubCompanion.resolveConflicts');
+  } else if (choice === 'Aider à annuler') await offerAbort(git, state);
 }
