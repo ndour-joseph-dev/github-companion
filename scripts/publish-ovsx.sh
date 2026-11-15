@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Publie la version courante sur Open VSX — le registre des extensions libres,
 # celui que lisent VSCodium, Gitpod, Theia et les IDE sans accès au Marketplace
-# Microsoft. Le paquet envoyé est le MÊME fichier `.vsix` que celui publié côté
-# Microsoft : c'est la fiche qui change de registre, pas le code.
+# Microsoft. Le code livré est le même, mais le nom technique du manifeste, non :
+# `github-companion` est déjà pris sur le Marketplace Microsoft. Ce cas est
+# traité par `scripts/package-platform.sh` — lancer « 1 » (Open VSX) pour que le
+# fichier attendu ici soit produit.
 #
 # Usage : OVSX_TOKEN=<ton-jeton> bash scripts/publish-ovsx.sh
 #
