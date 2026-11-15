@@ -31,6 +31,9 @@ le rebase, et le paquet sait viser les deux registres.
 
 ### Modifié
 
+- **Nouvelle icône** : l'extension et sa vue ont leur propre visuel, et l'icône
+  de la barre d'activité suit le thème (clair/sombre) comme les icônes natives
+  au lieu de rester blanche.
 - **Le push interroge le cloud avant d'envoyer** (`git fetch` puis `git push`) :
   le nombre de commits distants ne vient plus d'un verdict mémorisé (≤ 10 min) ni
   de la référence `origin/*` du dernier `fetch`. Si le cloud a avancé, le push
