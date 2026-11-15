@@ -2,10 +2,12 @@
 # Construit le `.vsix` pour un registre précis : seul point d'entrée, pour ne
 # pas dépendre du souvenir de qui publie.
 #
-# Deux noms, un seul produit. Open VSX accepte le `name` du manifeste ; le
-# Marketplace Microsoft le refuse (« github-companion » y est déjà pris). Le
-# même code y part donc sous « github-compagnon », `displayName` inchangé :
-# c'est l'identifiant de la fiche qui diffère, pas le nom lu par l'utilisateur.
+# Deux noms, un seul produit. Open VSX accepte le manifeste tel quel ; le
+# Marketplace Microsoft refuse « github-companion » comme `name` ET
+# « GitHub Companion » comme `displayName` — les deux y sont déjà pris. Le même
+# code y part donc sous « github-compagnon », titré « GitHub Companion for
+# VS Code » : le titre Open VSX reste en préfixe, la recherche mène au même
+# endroit sur les deux registres.
 #
 # Usage : bash scripts/package-platform.sh [--ovsx | --marketplace]
 #         sans argument, la plateforme est demandée.
@@ -13,10 +15,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 
-# Seul écart entre les deux paquets. Il vit ici plutôt que dans package.json :
-# `vsce` lit ce manifeste tel quel pour Open VSX, et une clé inventée y
-# déclencherait un avertissement à chaque publication.
+# Seuls écarts entre les deux paquets. Ils vivent ici plutôt que dans
+# package.json : `vsce` lit ce manifeste tel quel pour Open VSX, et une clé
+# inventée y déclencherait un avertissement à chaque publication.
 MARKETPLACE_NAME="github-compagnon"
+# Contrairement au `name`, le `displayName` est global côté Microsoft :
+# « GitHub Companion » y est déjà publié par un autre publisher.
+MARKETPLACE_DISPLAY_NAME="GitHub Companion for VS Code"
 
 name="$(node -p "require('./package.json').name")"
 version="$(node -p "require('./package.json').version")"
@@ -35,7 +40,8 @@ pick() {
   {
     echo "Pour quel registre construire le paquet ?"
     echo "  1) Open VSX — VSCodium, Gitpod, Theia (nom « $name »)"
-    echo "  2) VS Code Marketplace — Microsoft (nom « $MARKETPLACE_NAME »)"
+    echo "  2) VS Code Marketplace — Microsoft"
+    echo "     nom « $MARKETPLACE_NAME », titre « $MARKETPLACE_DISPLAY_NAME »"
   } >&2
   read -rp "Choix [1/2] : " answer || return 1
   case "$answer" in
@@ -68,9 +74,10 @@ if [ "$platform" = "--ovsx" ]; then
   exit 0
 fi
 
-# Marketplace : le nom doit différer DANS le paquet envoyé. On assemble une copie
-# jetable du projet et on n'y réécrit que ce champ — le manifeste versionné n'est
-# jamais touché, donc un packaging interrompu laisse le dépôt intact.
+# Marketplace : nom et titre doivent différer DANS le paquet envoyé. On assemble
+# une copie jetable du projet et on n'y réécrit que ces deux champs — le
+# manifeste versionné n'est jamais touché, donc un packaging interrompu laisse le
+# dépôt intact.
 staging="$(mktemp -d "${TMPDIR:-/tmp}/gc-marketplace-XXXXXX")"
 cleanup() {
   # Bornée au dossier que ce script vient de créer : `mktemp` ne renvoie jamais
@@ -83,13 +90,8 @@ trap cleanup EXIT
 # `node_modules/` forment le contenu livré ; `.vscodeignore` décide du reste.
 cp -a package.json tsconfig.json .vscodeignore README.md CHANGELOG.md LICENSE "$staging/"
 cp -a src out media resources node_modules "$staging/"
-node -e '
-  const fs = require("fs");
-  const [file, name] = process.argv.slice(1);
-  const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
-  pkg.name = name;
-  fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
-' "$staging/package.json" "$MARKETPLACE_NAME"
+node "$ROOT/scripts/rewrite-manifest.js" "$staging/package.json" \
+  name="$MARKETPLACE_NAME" displayName="$MARKETPLACE_DISPLAY_NAME"
 
 out="$outdir/$MARKETPLACE_NAME-$version.vsix"
 echo "Compilation pour VS Code Marketplace (nom technique « $MARKETPLACE_NAME »)…"

@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { ROOT } = require('../harness/load');
+const { readEmbeddedManifest } = require('../harness/vsix');
 const a = require('../harness/assert');
 
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -15,17 +16,21 @@ const scriptPath = path.join(ROOT, 'scripts', 'package-platform.sh');
 a.ok(fs.existsSync(scriptPath), 'le script de packaging existe');
 const script = fs.existsSync(scriptPath) ? fs.readFileSync(scriptPath, 'utf8') : '';
 
-// Un seul endroit connaît l'écart de nom : le dupliquer dans la documentation
-// ou dans un autre script ferait publier deux fois le même nom technique.
+// Deux écarts, tous deux déclarés en tête du script : le nom technique (pris sur
+// Microsoft) et le titre de la fiche (« GitHub Companion » y est déjà publié par
+// un autre publisher). Les dupliquer ferait publier deux identités distinctes.
 const market = /MARKETPLACE_NAME="([^"]+)"/.exec(script);
 a.ok(!!market, 'le nom Marketplace est déclaré une seule fois, en tête du script');
 const marketName = market ? market[1] : '';
 a.ok(/^[a-z][a-z0-9-]*$/.test(marketName), `le nom Marketplace est valide (« ${marketName} »)`);
 a.ok(marketName !== pkg.name, 'les deux registres ne portent pas le même nom technique');
-a.ok(
-  (pkg.displayName || '').trim().length > 1 && !/displayName\s*=/.test(script),
-  'le nom lu par l’utilisateur (displayName) est identique sur les deux fiches'
-);
+
+const title = /MARKETPLACE_DISPLAY_NAME="([^"]+)"/.exec(script);
+a.ok(!!title, 'le titre Marketplace est déclaré une seule fois, en tête du script');
+const marketTitle = title ? title[1] : '';
+a.ok((pkg.displayName || '').trim().length > 1, 'le titre Open VSX est lisible');
+a.ok(marketTitle !== pkg.displayName, 'les deux fiches ne portent pas le même titre');
+a.inc(marketTitle, pkg.displayName, 'le titre Microsoft reprend le titre Open VSX en préfixe');
 
 a.ok(!/joseph-dev/.test(script), 'le script ne fige pas le publisher en dur');
 a.inc(script, "require('./package.json').name", 'le nom Open VSX est lu dans le manifeste');
@@ -53,6 +58,7 @@ for (const file of ['.gitignore', '.vscodeignore']) {
 const guide = fs.readFileSync(path.join(ROOT, 'docs', 'PUBLICATION.md'), 'utf8');
 a.inc(guide, 'package-platform.sh', 'le guide de publication documente le script de packaging');
 a.inc(guide, marketName, 'le guide nomme le nom technique envoyé au Marketplace');
+a.inc(guide, marketTitle, 'le guide nomme le titre envoyé au Marketplace');
 
 // Construction réelle : elle seule prouve que le manifeste EMBARQUÉ porte
 // l'autre nom. Sautée si `vsce` n'est pas installé — publier, lui, en a besoin.
@@ -71,26 +77,16 @@ if (!hasVsce) {
     a.ok(fs.existsSync(vsix), `le paquet Marketplace est produit (${path.basename(vsix)})`);
     a.ok(fs.existsSync(vsix) && fs.statSync(vsix).size > 10000, 'le paquet produit n’est pas vide');
 
-    // `bsdtar` lit un zip sans l'extraire ; `python3` sert de repli.
-    let manifest = '';
-    for (const [cmd, args] of [
-      ['bsdtar', ['-xOf', vsix, 'extension/package.json']],
-      ['python3', ['-c', 'import sys,zipfile;sys.stdout.write(zipfile.ZipFile(sys.argv[1]).read("extension/package.json").decode())', vsix]],
-    ]) {
-      try {
-        manifest = execFileSync(cmd, args, { encoding: 'utf8' });
-        break;
-      } catch {
-        manifest = '';
-      }
-    }
+    const manifest = readEmbeddedManifest(vsix);
     if (!manifest) {
       console.log('  ni bsdtar ni python3 : contenu du paquet non inspecté');
     } else {
       const embedded = JSON.parse(manifest);
       a.eq(embedded.name, marketName, 'le manifeste embarqué porte le nom du Marketplace');
-      a.eq(embedded.displayName, pkg.displayName, 'le titre affiché reste « GitHub Companion »');
+      a.eq(embedded.displayName, marketTitle, `le titre de la fiche Microsoft est « ${marketTitle} »`);
       a.eq(embedded.publisher, pkg.publisher, 'le publisher, donc le namespace, ne change pas');
+      const versionne = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+      a.eq(versionne.displayName, pkg.displayName, 'le manifeste versionné garde son titre');
     }
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });

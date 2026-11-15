@@ -8,6 +8,13 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Modifié
 
+- **Titre de la fiche Microsoft** : le `displayName` y est global, contrairement
+  au `name` qui est namespacé par publisher — `GitHub Companion` y était déjà
+  publié, et l'envoi a été refusé pour cette raison. Le paquet Microsoft part
+  donc sous **GitHub Companion for VS Code**, avec le titre Open VSX en préfixe.
+  Les deux écarts sont déclarés côte à côte en tête de
+  `scripts/package-platform.sh`, et le guide explique comment vérifier un titre
+  avant de l'envoyer.
 - **La procédure de publication sort du README** : noms des deux fiches,
   construction des paquets et envoi demandent des jetons personnels et un
   publisher — rien d'utile à qui installe l'extension. Le README ne garde qu'un

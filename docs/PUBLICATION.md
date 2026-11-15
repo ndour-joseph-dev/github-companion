@@ -15,19 +15,30 @@ pas à exposer une procédure qui demande des identifiants personnels.
 ## Deux noms, un seul contenu
 
 Le nom technique doit être libre sur chaque registre, et `github-companion` est
-déjà pris sur le Marketplace Microsoft. Le paquet envoyé à Microsoft porte donc
-`"name": "github-compagnon"` — même prononciation — et le `displayName` reste
-**GitHub Companion** : c'est l'identifiant de la fiche qui change, pas le nom lu
-dans l'interface. Le `package.json` du dépôt, lui, n'est jamais modifié.
+déjà pris sur le Marketplace Microsoft : le paquet envoyé à Microsoft porte donc
+`"name": "github-compagnon"` — même prononciation.
+
+Le titre lu dans l'interface est lui aussi réservé : contrairement au `name`, qui
+est namespacé par publisher, le `displayName` est global sur Microsoft, et
+**GitHub Companion** y est déjà publié par un autre publisher. La fiche Microsoft
+s'intitule donc **GitHub Companion for VS Code** : le titre Open VSX reste en
+préfixe, donc une recherche « GitHub Companion » mène au même endroit sur les
+deux registres. Le `package.json` du dépôt, lui, n'est jamais modifié.
 
 L'identifiant complet diffère donc d'un registre à l'autre
 (`joseph-dev.github-companion` sur Open VSX, `joseph-dev.github-compagnon` sur
-Microsoft). Les commandes, réglages et vues internes ne dépendent pas de ce
-`name` : rien ne change pour l'utilisateur.
+Microsoft). Les commandes, réglages et vues internes ne dépendent ni de ce
+`name` ni de ce titre : rien ne change pour l'utilisateur.
 
-Ce nom n'est écrit qu'à un seul endroit, `MARKETPLACE_NAME` en tête de
-`scripts/package-platform.sh`. S'il devient indisponible à son tour, cette ligne
-suffit, et `test/t/packagePlatform.js` revérifie le reste.
+Ces deux valeurs ne sont écrites qu'à un seul endroit, `MARKETPLACE_NAME` et
+`MARKETPLACE_DISPLAY_NAME` en tête de `scripts/package-platform.sh`. Si l'une
+devient indisponible à son tour, cette ligne suffit, et
+`test/t/packagePlatform.js` revérifie le reste.
+
+Une disponibilité se vérifie avant l'envoi, pas après le refus : l'API publique
+de la galerie liste les titres déjà publiés — requête `extensionquery` sur
+`https://marketplace.visualstudio.com/_apis/public/gallery`, critère
+`filterType: 10`, puis comparaison exacte des `displayName`.
 
 ## Construire les paquets
 
@@ -37,9 +48,9 @@ bash scripts/package-platform.sh --ovsx         # → github-companion-<version>
 bash scripts/package-platform.sh --marketplace  # → github-compagnon-<version>.vsix
 ```
 
-Pour Microsoft, une copie jetable du projet est assemblée et seul son `name` est
-réécrit : le manifeste versionné n'est jamais modifié puis restauré, donc un
-packaging interrompu ne laisse rien à réparer.
+Pour Microsoft, une copie jetable du projet est assemblée et seuls son `name` et
+son `displayName` sont réécrits : le manifeste versionné n'est jamais modifié
+puis restauré, donc un packaging interrompu ne laisse rien à réparer.
 
 Les deux paquets partent du même `out/` recompilé : `vsce package` déclenche
 `vscode:prepublish` (`tsc`), donc aucun `.vsix` ne peut contenir du code périmé.
