@@ -70,7 +70,7 @@ if [ "$platform" = "--ovsx" ]; then
   echo "Compilation pour Open VSX (nom technique « $name »)…"
   vsce package --out "$out"
   echo "Paquet : $out"
-  echo "Envoi : OVSX_TOKEN=<jeton> bash scripts/publish-ovsx.sh"
+  echo "Envoi : dépose ce fichier sur https://open-vsx.org/ (Publish Extension)"
   exit 0
 fi
 

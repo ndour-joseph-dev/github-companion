@@ -57,16 +57,28 @@ Les deux paquets partent du même `out/` recompilé : `vsce package` déclenche
 
 ## Envoyer
 
-### Depuis l'interface du registre
+L'envoi se fait depuis l'interface du registre, sans jeton : on se connecte, on
+dépose le `.vsix` construit pour ce registre, la fiche se met à jour. C'est le
+geste courant après une fonctionnalité qui passe les tests. Les scripts en ligne
+de commande restent disponibles pour un envoi automatisé ; ils ne sont pas
+nécessaires.
 
-Le plus direct pour une publication ponctuelle : se connecter sur
-[open-vsx.org](https://open-vsx.org/), cliquer sur le bouton **Publish Extension**,
-choisir le namespace, puis déposer le `.vsix`. Rien à installer, et le registre
-refuse le paquet si le namespace sélectionné n'est pas exactement le champ
-`publisher` du `package.json`.
+### Open VSX
 
-Côté Microsoft, la même opération se fait sur
-[marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage).
+[open-vsx.org](https://open-vsx.org/) → **Publish Extension**, choisir le
+namespace, déposer `github-companion-<version>.vsix`. Le registre refuse le
+paquet si le namespace sélectionné n'est pas exactement le champ `publisher` du
+`package.json`.
+
+### Marketplace Microsoft
+
+[marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage)
+→ le publisher, puis **New extension** au premier envoi et **Update** ensuite,
+et déposer `github-compagnon-<version>.vsix`.
+
+Les deux fichiers ne diffèrent que d'une lettre — `companion` pour Open VSX,
+`compagnon` pour Microsoft — et chaque registre refuse celui de l'autre. Le
+script termine sur le nom exact qu'il vient de produire et l'URL où le déposer.
 
 ### En ligne de commande
 
