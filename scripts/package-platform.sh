@@ -69,8 +69,7 @@ if [ "$platform" = "--ovsx" ]; then
   out="$outdir/$name-$version.vsix"
   echo "Compilation pour Open VSX (nom technique « $name »)…"
   vsce package --out "$out"
-  echo "Paquet : $out"
-  echo "Envoi : dépose ce fichier sur https://open-vsx.org/ (Publish Extension)"
+  node "$ROOT/scripts/store-vsix.js" ovsx "$out"
   exit 0
 fi
 
@@ -96,5 +95,4 @@ node "$ROOT/scripts/rewrite-manifest.js" "$staging/package.json" \
 out="$outdir/$MARKETPLACE_NAME-$version.vsix"
 echo "Compilation pour VS Code Marketplace (nom technique « $MARKETPLACE_NAME »)…"
 ( cd "$staging" && vsce package --out "$out" )
-echo "Paquet : $out"
-echo "Envoi : dépose ce fichier sur https://marketplace.visualstudio.com/manage"
+node "$ROOT/scripts/store-vsix.js" marketplace "$out"

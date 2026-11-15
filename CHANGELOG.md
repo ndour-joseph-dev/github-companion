@@ -8,6 +8,12 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Modifié
 
+- **Les paquets ne traînent plus à la racine** : ils portent deux noms séparés
+  d'une lettre — `github-companion` pour Open VSX, `github-compagnon` pour
+  Microsoft — et rien, à l'œil, ne disait lequel appartenait à quel registre.
+  Chacun rejoint `versions-vsix/<plateforme>/derniere/`, la version précédente
+  passant dans `anciennes/` ; le script termine sur les versions des deux
+  registres côte à côte, où un écart se voit.
 - **Titre de la fiche Microsoft** : les deux registres n'y affichaient pas le même
   titre sans raison visible. Le `displayName` y est global, contrairement au
   `name` qui est namespacé par publisher. Le paquet qui part vers Microsoft

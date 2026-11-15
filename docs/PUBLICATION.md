@@ -44,13 +44,37 @@ de la galerie liste les titres déjà publiés — requête `extensionquery` sur
 
 ```bash
 bash scripts/package-platform.sh                # demande la plateforme (1 ou 2)
-bash scripts/package-platform.sh --ovsx         # → github-companion-<version>.vsix
-bash scripts/package-platform.sh --marketplace  # → github-compagnon-<version>.vsix
+bash scripts/package-platform.sh --ovsx         # → versions-vsix/openvsx/derniere/
+bash scripts/package-platform.sh --marketplace  # → versions-vsix/marketplace/derniere/
 ```
 
 Pour Microsoft, une copie jetable du projet est assemblée et seuls son `name` et
 son `displayName` sont réécrits : le manifeste versionné n'est jamais modifié
 puis restauré, donc un packaging interrompu ne laisse rien à réparer.
+
+### Où se range le paquet
+
+Les deux paquets portent deux noms séparés d'une lettre — `github-companion`
+pour Open VSX, `github-compagnon` pour Microsoft — et laissés côte à côte à la
+racine, seul le `displayName` interne disait lequel appartenait à quel registre.
+Le script les range donc lui-même, en archivant la version précédente :
+
+```
+versions-vsix/
+  openvsx/derniere/github-companion-<version>.vsix     ← à déposer sur Open VSX
+  openvsx/anciennes/github-companion-<précédente>.vsix
+  marketplace/derniere/github-compagnon-<version>.vsix ← à déposer sur Microsoft
+  marketplace/anciennes/…
+```
+
+`derniere/` ne contient jamais qu'un fichier : celui du registre dont le dossier
+porte le nom. Le script termine sur les deux versions côte à côte — deux numéros
+identiques signifient que les deux fiches sont à jour, un écart montre celle
+restée en arrière :
+
+```
+Dernières versions — openvsx 0.0.16 · marketplace 0.0.16
+```
 
 Les deux paquets partent du même `out/` recompilé : `vsce package` déclenche
 `vscode:prepublish` (`tsc`), donc aucun `.vsix` ne peut contenir du code périmé.
@@ -66,19 +90,20 @@ nécessaires.
 ### Open VSX
 
 [open-vsx.org](https://open-vsx.org/) → **Publish Extension**, choisir le
-namespace, déposer `github-companion-<version>.vsix`. Le registre refuse le
-paquet si le namespace sélectionné n'est pas exactement le champ `publisher` du
-`package.json`.
+namespace, déposer `versions-vsix/openvsx/derniere/github-companion-<version>.vsix`.
+Le registre refuse le paquet si le namespace sélectionné n'est pas exactement le
+champ `publisher` du `package.json`.
 
 ### Marketplace Microsoft
 
 [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage)
 → le publisher, puis **New extension** au premier envoi et **Update** ensuite,
-et déposer `github-compagnon-<version>.vsix`.
+et déposer `versions-vsix/marketplace/derniere/github-compagnon-<version>.vsix`.
 
-Les deux fichiers ne diffèrent que d'une lettre — `companion` pour Open VSX,
-`compagnon` pour Microsoft — et chaque registre refuse celui de l'autre. Le
-script termine sur le nom exact qu'il vient de produire et l'URL où le déposer.
+Le mauvais fichier ne produit pas d'erreur nette : Open VSX lirait un autre
+`name` et créerait une seconde extension au lieu de mettre la fiche à jour.
+C'est pourquoi le dossier, et non le nom du fichier, dit à quel registre il
+appartient.
 
 ### En ligne de commande
 
@@ -87,7 +112,8 @@ script termine sur le nom exact qu'il vient de produire et l'URL où le déposer
 OVSX_TOKEN=<ton-jeton> bash scripts/publish-ovsx.sh
 
 # Marketplace Microsoft — jeton (PAT) créé sur dev.azure.com
-vsce publish --packagePath github-compagnon-<version>.vsix -p "$VSCE_PAT"
+vsce publish -p "$VSCE_PAT" \
+  --packagePath versions-vsix/marketplace/derniere/github-compagnon-<version>.vsix
 ```
 
 ## Namespace et vérification

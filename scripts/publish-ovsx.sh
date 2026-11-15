@@ -35,5 +35,7 @@ echo "Publication de $name $version sous le namespace « $publisher »…"
 # publie jamais un paquet construit à partir d'un `out/` périmé.
 vsce package
 npx --yes ovsx publish "$name-$version.vsix" -p "$OVSX_TOKEN"
+# Le fichier publié rejoint les autres : rien ne traîne à la racine du dépôt.
+node scripts/store-vsix.js ovsx "$name-$version.vsix"
 
 echo "Publié : https://open-vsx.org/extension/$publisher/$name"
