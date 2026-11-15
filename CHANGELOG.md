@@ -66,6 +66,19 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 - `test/t/conflicts.js` et `test/t/conflictsUi.js` : conflit créé par un vrai
   `git merge` dans un dépôt temporaire, puis résolution et commit de fusion
   vérifiés (deux parents, arbre propre).
+- **La résolution guidée couvre aussi le rebase** : un rebase interrompu est
+  reconnu (`rebase-merge`, `rebase-apply`) et le guide **inverse** l'explication
+  des marqueurs — la partie haute est la branche d'arrivée, la basse le commit
+  rejoué. Après résolution, **Continuer le rebase** rejoue le commit et
+  s'arrête sur le suivant s'il conflit aussi : un message dédié le dit, ce n'est
+  pas une erreur. Le message du commit est conservé et le résultat prévient que
+  l'historique a changé, donc qu'un push déjà publié sera refusé. Le commit est
+  créé par `git commit --no-edit` avant `rebase --continue` : simple-git
+  interdit de configurer un éditeur, et la continuation n'a ainsi plus rien à
+  éditer.
+- `test/t/rebase.js` et `test/t/rebaseUi.js` : rebase créé par un vrai
+  `git rebase`, sens des marqueurs, cas « commit suivant en conflit », message
+  conservé, bouton proposé par le refus de push, journal.
 
 ### Corrigé
 

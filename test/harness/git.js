@@ -69,4 +69,25 @@ function conflict(dir, file = 'a.txt') {
   return dir;
 }
 
-module.exports = { sh, tmpRepo, bare, write, commit, head, status, conflict };
+/**
+ * Fabrique un VRAI rebase en conflit : la branche « autre » rejoue son commit
+ * sur main, qui a modifié la même ligne. `git rebase` s'arrête, HEAD détaché —
+ * c'est bien l'état que l'extension doit lire, pas une imitation.
+ */
+function rebaseConflict(dir, file = 'a.txt') {
+  sh(dir, ['checkout', '-b', 'autre']);
+  write(dir, file, 'version-autre\n');
+  commit(dir, 'version autre');
+  sh(dir, ['checkout', 'main']);
+  write(dir, file, 'version-main\n');
+  commit(dir, 'version main');
+  sh(dir, ['checkout', 'autre']);
+  try {
+    sh(dir, ['rebase', 'main'], { GIT_EDITOR: 'true', GIT_SEQUENCE_EDITOR: 'true' });
+  } catch {
+    /* conflit attendu : git sort en erreur, c'est le but */
+  }
+  return dir;
+}
+
+module.exports = { sh, tmpRepo, bare, write, commit, head, status, conflict, rebaseConflict };

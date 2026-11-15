@@ -61,7 +61,7 @@
       },
       {
         "command": "githubCompanion.resolveConflicts",
-        "title": "GitHub Companion: Résoudre les conflits de fusion"
+        "title": "GitHub Companion: Résoudre les conflits (fusion ou rebase)"
       },
       {
         "command": "githubCompanion.refresh",

@@ -45,17 +45,21 @@ toggle **Sync auto**.
   avec un message sur la connexion, au lieu de laisser le bouton figé plusieurs
   minutes. Le transfert des commits, lui, n'est pas borné — une grosse
   récupération est lente à juste titre.
-- **Résoudre les conflits de fusion** : quand `git merge` s'arrête, l'extension
-  liste les fichiers non fusionnés et explique les trois lignes que git a
-  insérées (`<<<<<<<` ta version, `=======` séparateur, `>>>>>>>` version
-  reçue) — et qu'il faut **les supprimer**, pas seulement choisir un camp.
-  **Ouvrir les fichiers** les affiche dans l'éditeur ; **Marquer résolu** fait
-  `git add`, mais **seulement** si plus aucun marqueur ne subsiste : un fichier
-  encore marqué est refusé, avec les numéros de ligne à corriger. Quand il ne
-  reste plus de conflit, **Terminer la fusion** crée le commit avec le message
-  que git a déjà préparé (`--no-edit`, aucun éditeur ouvert). Pendant une
-  fusion, un push est refusé et son dialogue mène directement à cette
-  résolution ; l'annulation (`git merge --abort`) reste proposée à côté.
+- **Résoudre les conflits** : quand `git merge` ou `git rebase` s'arrête,
+  l'extension liste les fichiers non fusionnés et explique les trois lignes que
+  git a insérées (`<<<<<<<`, `=======`, `>>>>>>>`) — et qu'il faut **les
+  supprimer**, pas seulement choisir un camp. En rebase, les marqueurs sont
+  **inversés** et le message le dit : la partie haute est la branche d'arrivée,
+  la partie basse ton commit en cours de rejeu. **Ouvrir les fichiers** les
+  affiche dans l'éditeur ; **Marquer résolu** fait `git add`, mais **seulement**
+  si plus aucun marqueur ne subsiste : un fichier encore marqué est refusé, avec
+  les numéros de ligne à corriger. Quand il ne reste plus de conflit, **Terminer
+  la fusion** crée le commit avec le message que git a déjà préparé
+  (`--no-edit`), ou **Continuer le rebase** rejoue le commit — et s'arrête sur
+  le suivant s'il conflit aussi, un rebase pouvant demander plusieurs tours.
+  Pendant une fusion ou un rebase, un push est refusé et son dialogue mène
+  directement à cette résolution ; l'annulation (`--abort`) reste proposée à
+  côté.
 
 ## Le panneau
 

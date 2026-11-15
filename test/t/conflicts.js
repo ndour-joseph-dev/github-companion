@@ -9,7 +9,8 @@ const { gitEnv } = load('git/gitEnv.js');
 (async () => {
   const { readConflicts } = load('features/conflicts/detect.js');
   const { scanMarkers } = load('features/conflicts/markers.js');
-  const { markResolved, finishMerge } = load('features/conflicts/steps.js');
+  const { markResolved } = load('features/conflicts/steps.js');
+  const { finishMerge } = load('features/conflicts/finish.js');
 
   const dir = G.tmpRepo('conflicts');
   G.write(dir, 'a.txt', 'commune\n');

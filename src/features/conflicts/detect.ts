@@ -2,7 +2,7 @@ import { SimpleGit } from 'simple-git';
 import { detectOp, OpKind } from '../../git/repoState';
 
 /** Ce qu'une résolution doit savoir : où en est git, et ce qui reste à faire. */
-interface ConflictReport {
+export interface ConflictReport {
   /** Opération interrompue (une fusion laisse MERGE_HEAD). */
   op?: OpKind;
   /** Fichiers non fusionnés dans l'index, chemins relatifs au dépôt. */

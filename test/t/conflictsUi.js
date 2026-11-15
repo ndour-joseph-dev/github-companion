@@ -26,7 +26,7 @@ function last(level) {
 
   // 1. dépôt sain : dit qu'il n'y a rien à faire, sans rien exécuter
   await runResolveConflicts(context);
-  a.eq(last('info').text.includes('Aucune fusion en cours'), true, 'état sain expliqué');
+  a.eq(last('info').text.includes('Aucun conflit à résoudre'), true, 'état sain expliqué');
   a.eq(G.status(dir), '', 'aucune modification sur un dépôt sain');
 
   // 2. push refusé pendant la fusion, avec un bouton qui mène à la résolution

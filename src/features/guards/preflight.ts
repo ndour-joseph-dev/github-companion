@@ -64,18 +64,18 @@ export async function preflight(root: string, git: SimpleGit, op: Op): Promise<P
 
 /**
  * Opération git déjà en cours : on explique, et on ouvre une issue plutôt que
- * de laisser l'utilisateur devant un refus sec. Une fusion en conflit mène en
- * plus à la résolution guidée ; un rebase n'a que l'annulation pour l'instant.
+ * de laisser l'utilisateur devant un refus sec. Une fusion ou un rebase en
+ * conflit mène à la résolution guidée ; les autres n'ont que l'annulation.
  */
 async function refuseBusy(git: SimpleGit, op: Op, state: RepoState): Promise<void> {
   const kind = state.op;
   if (!kind) return;
   const a = advice(kind);
-  const resolve = kind === 'merge' ? ['Résoudre les conflits'] : [];
+  const guided = kind === 'merge' || kind === 'rebase';
   const choice = await vscode.window.showWarningMessage(
     `${a.label} : ${a.advice} L'action « ${op} » a été interrompue pour ne rien casser.`,
     { modal: true },
-    ...resolve,
+    ...(guided ? ['Résoudre les conflits'] : []),
     'Aider à annuler',
     'Compris'
   );
