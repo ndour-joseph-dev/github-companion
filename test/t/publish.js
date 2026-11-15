@@ -120,19 +120,4 @@ a.inc(
   'publish-ovsx.sh',
   'un script npm lance la publication Open VSX'
 );
-a.inc(readme, '## Publication', 'le README documente la publication');
-a.inc(readme, 'Open VSX', 'le README nomme le registre Open VSX');
-// Le registre propose sa propre interface d'envoi : ne documenter que la ligne
-// de commande priverait d'une publication sans rien installer.
-a.inc(
-  readme,
-  'Publish Extension',
-  'le README documente la publication depuis l’interface du registre'
-);
-a.inc(
-  readme,
-  'EclipseFdn/open-vsx.org',
-  'le README indique où faire reconnaître son namespace (claim), sans quoi la fiche reste non vérifiée'
-);
-
 a.done('publish');

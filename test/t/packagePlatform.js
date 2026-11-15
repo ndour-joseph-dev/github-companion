@@ -49,9 +49,10 @@ for (const file of ['.gitignore', '.vscodeignore']) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
   a.ok(/^\.liibe\/\**$/m.test(text), `${file} exclut l’état local .liibe`);
 }
-const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-a.inc(readme, 'package-platform.sh', 'le README documente le script de packaging');
-a.inc(readme, marketName, 'le README nomme le nom technique envoyé au Marketplace');
+// La procédure interne vit dans le guide, pas dans le README publié sur la fiche.
+const guide = fs.readFileSync(path.join(ROOT, 'docs', 'PUBLICATION.md'), 'utf8');
+a.inc(guide, 'package-platform.sh', 'le guide de publication documente le script de packaging');
+a.inc(guide, marketName, 'le guide nomme le nom technique envoyé au Marketplace');
 
 // Construction réelle : elle seule prouve que le manifeste EMBARQUÉ porte
 // l'autre nom. Sautée si `vsce` n'est pas installé — publier, lui, en a besoin.

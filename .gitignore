@@ -4,6 +4,9 @@ coverage/
 .v8-coverage/
 .rigour/
 package-lock.json
+# Paquets construits (à la racine comme dans versions-vsix/) : jamais poussés, ils
+# pèsent 350 Ko et se régénèrent avec `scripts/package-platform.sh`. Écrite sans
+# « / », la règle couvre tous les sous-dossiers.
 *.vsix
 .env
 .env.*

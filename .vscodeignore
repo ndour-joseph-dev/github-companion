@@ -30,7 +30,11 @@ scripts/**
 .prettierrc
 .prettierignore
 .editorconfig
-*.vsix
+# Paquets deja construits (racine ou sous-dossier versions-vsix/) : les livrer
+# doublerait le poids de l'extension installee.
+**/*.vsix
+# Guide de publication : procedure interne, sans interet pour l'utilisateur.
+docs/**
 **/*.log
 # État local d'un outil de développement sans rapport avec l'extension.
 .liibe/**

@@ -6,6 +6,24 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Modifié
+
+- **La procédure de publication sort du README** : noms des deux fiches,
+  construction des paquets et envoi demandent des jetons personnels et un
+  publisher — rien d'utile à qui installe l'extension. Le README ne garde qu'un
+  renvoi vers `docs/PUBLICATION.md`, qui reprend la procédure complète.
+- `.gitignore` : une seule règle `*.vsix` remplace la paire redondante — écrite
+  sans `/`, elle couvre déjà la racine comme `versions-vsix/`.
+- `.vscodeignore` : `**/*.vsix` au lieu de `*.vsix` (qui ne voyait que la racine)
+  et `docs/**` : ni les paquets déjà construits ni le guide interne n'entrent
+  dans l'extension installée.
+
+### Ajouté
+
+- `test/t/publication.js` : le guide existe, le README y renvoie, le
+  `.vscodeignore` ne le livre jamais. Les vérifications correspondantes quittent
+  `test/t/publish.js` (138 → 123 lignes).
+
 ## [0.0.16] - 2026-11-15
 
 Le push ne part plus sur une croyance, la résolution des conflits couvre aussi
