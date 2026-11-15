@@ -14,3 +14,7 @@ package-lock.json
 
 # Artefacts locaux du scanner SonarQube (analyse en conteneur).
 .scannerwork/
+
+# État local d'un outil de développement sans rapport avec l'extension : il ne
+# doit ni être commité ni finir dans un paquet publié.
+.liibe/

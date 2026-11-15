@@ -224,12 +224,32 @@ vérification d'après-push, et l'absence totale de commande destructive.
 
 ## Publication
 
-Le même paquet part sur les deux registres — seul le canal change :
+Deux registres, un seul code :
 
-- **Marketplace Microsoft** : celui de VS Code, alimenté par `vsce publish` ;
 - **Open VSX** : celui de VSCodium, Gitpod, Theia et des IDE qui n'ont pas accès
   au Marketplace Microsoft. C'est la version qu'installent la plupart des
   utilisateurs hors VS Code.
+- **Marketplace Microsoft** : celui de VS Code, où le paquet est déposé à la main
+  depuis la page de gestion du publisher.
+
+### Deux noms, un seul contenu
+
+Le nom technique doit être libre sur chaque registre, et `github-companion` est
+déjà pris sur le Marketplace Microsoft. Le paquet envoyé à Microsoft porte donc
+`"name": "github-compagnon"` — même prononciation — et le `displayName` reste
+**GitHub Companion** : c'est l'identifiant de la fiche qui change, pas le nom lu
+dans l'interface. Le `package.json` du dépôt, lui, n'est jamais modifié.
+
+```bash
+bash scripts/package-platform.sh                # demande la plateforme (1 ou 2)
+bash scripts/package-platform.sh --ovsx         # → github-companion-<version>.vsix
+bash scripts/package-platform.sh --marketplace  # → github-compagnon-<version>.vsix
+```
+
+Les deux paquets partent du même `out/` recompilé : `vsce package` déclenche
+`vscode:prepublish` (`tsc`), donc aucun `.vsix` ne peut contenir du code périmé.
+
+### Envoyer
 
 Côté **interface du registre** — le plus direct pour une publication ponctuelle :
 se connecter sur [open-vsx.org](https://open-vsx.org/), cliquer sur le bouton
@@ -240,14 +260,11 @@ exactement le champ `publisher` du `package.json`.
 Côté **ligne de commande** — utile pour enchaîner les versions :
 
 ```bash
-# 1. Construire le paquet (les deux registres reçoivent ce même fichier)
-npm run package          # → github-companion-<version>.vsix
-
-# 2. Open VSX — jeton créé sur https://open-vsx.org/user-settings/tokens
+# Open VSX — jeton créé sur https://open-vsx.org/user-settings/tokens
 OVSX_TOKEN=<ton-jeton> bash scripts/publish-ovsx.sh
 
-# 3. Marketplace Microsoft — jeton (PAT) créé sur dev.azure.com
-vsce publish -p "$VSCE_PAT"
+# Marketplace Microsoft — jeton (PAT) créé sur dev.azure.com
+vsce publish --packagePath github-compagnon-<version>.vsix -p "$VSCE_PAT"
 ```
 
 Le **namespace** Open VSX est le champ `publisher` du `package.json` : aucun nom

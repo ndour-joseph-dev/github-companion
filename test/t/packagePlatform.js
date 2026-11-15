@@ -1,0 +1,99 @@
+// Le paquet n'est pas le même selon le registre : Open VSX accepte le nom du
+// manifeste, le Marketplace Microsoft le refuse (`github-companion` y est déjà
+// pris). Un script unique doit donc produire deux `.vsix` sans jamais salir le
+// `package.json` du dépôt — et le paquet Microsoft doit réellement porter
+// l'autre nom, pas seulement le fichier de sortie.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync, spawnSync } = require('node:child_process');
+const { ROOT } = require('../harness/load');
+const a = require('../harness/assert');
+
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const scriptPath = path.join(ROOT, 'scripts', 'package-platform.sh');
+a.ok(fs.existsSync(scriptPath), 'le script de packaging existe');
+const script = fs.existsSync(scriptPath) ? fs.readFileSync(scriptPath, 'utf8') : '';
+
+// Un seul endroit connaît l'écart de nom : le dupliquer dans la documentation
+// ou dans un autre script ferait publier deux fois le même nom technique.
+const market = /MARKETPLACE_NAME="([^"]+)"/.exec(script);
+a.ok(!!market, 'le nom Marketplace est déclaré une seule fois, en tête du script');
+const marketName = market ? market[1] : '';
+a.ok(/^[a-z][a-z0-9-]*$/.test(marketName), `le nom Marketplace est valide (« ${marketName} »)`);
+a.ok(marketName !== pkg.name, 'les deux registres ne portent pas le même nom technique');
+a.ok(
+  (pkg.displayName || '').trim().length > 1 && !/displayName\s*=/.test(script),
+  'le nom lu par l’utilisateur (displayName) est identique sur les deux fiches'
+);
+
+a.ok(!/joseph-dev/.test(script), 'le script ne fige pas le publisher en dur');
+a.inc(script, "require('./package.json').name", 'le nom Open VSX est lu dans le manifeste');
+a.inc(script, "require('./package.json').version", 'la version est lue dans le manifeste');
+a.inc(script, '--ovsx', 'la plateforme Open VSX est sélectionnable');
+a.inc(script, '--marketplace', 'la plateforme Marketplace est sélectionnable');
+a.inc(script, '$staging/package.json', 'le nom Marketplace est réécrit dans une copie du manifeste');
+a.ok(
+  !/git (checkout|restore|reset)|allow-missing-repository/.test(script),
+  'le manifeste versionné n’est pas modifié puis restauré, et rien n’est contourné'
+);
+a.inc(
+  (pkg.scripts && pkg.scripts['package:platform']) || '',
+  'package-platform.sh',
+  'un script npm lance le packaging, sans retenir la ligne de commande'
+);
+
+// Ce qui traîne dans le dossier de travail ne doit pas être livré : `.liibe/`
+// est l'état d'un outil local, sans rapport avec l'extension.
+for (const file of ['.gitignore', '.vscodeignore']) {
+  const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  a.ok(/^\.liibe\/\**$/m.test(text), `${file} exclut l’état local .liibe`);
+}
+const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+a.inc(readme, 'package-platform.sh', 'le README documente le script de packaging');
+a.inc(readme, marketName, 'le README nomme le nom technique envoyé au Marketplace');
+
+// Construction réelle : elle seule prouve que le manifeste EMBARQUÉ porte
+// l'autre nom. Sautée si `vsce` n'est pas installé — publier, lui, en a besoin.
+const hasVsce = spawnSync('bash', ['-c', 'command -v vsce']).status === 0;
+if (!hasVsce) {
+  console.log('  vsce absent : paquet Marketplace non construit (vérification statique seule)');
+} else {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-pkg-platform-'));
+  try {
+    execFileSync('bash', [scriptPath, '--marketplace'], {
+      cwd: ROOT,
+      env: { ...process.env, GC_OUT_DIR: outDir },
+      stdio: 'pipe',
+    });
+    const vsix = path.join(outDir, `${marketName}-${pkg.version}.vsix`);
+    a.ok(fs.existsSync(vsix), `le paquet Marketplace est produit (${path.basename(vsix)})`);
+    a.ok(fs.existsSync(vsix) && fs.statSync(vsix).size > 10000, 'le paquet produit n’est pas vide');
+
+    // `bsdtar` lit un zip sans l'extraire ; `python3` sert de repli.
+    let manifest = '';
+    for (const [cmd, args] of [
+      ['bsdtar', ['-xOf', vsix, 'extension/package.json']],
+      ['python3', ['-c', 'import sys,zipfile;sys.stdout.write(zipfile.ZipFile(sys.argv[1]).read("extension/package.json").decode())', vsix]],
+    ]) {
+      try {
+        manifest = execFileSync(cmd, args, { encoding: 'utf8' });
+        break;
+      } catch {
+        manifest = '';
+      }
+    }
+    if (!manifest) {
+      console.log('  ni bsdtar ni python3 : contenu du paquet non inspecté');
+    } else {
+      const embedded = JSON.parse(manifest);
+      a.eq(embedded.name, marketName, 'le manifeste embarqué porte le nom du Marketplace');
+      a.eq(embedded.displayName, pkg.displayName, 'le titre affiché reste « GitHub Companion »');
+      a.eq(embedded.publisher, pkg.publisher, 'le publisher, donc le namespace, ne change pas');
+    }
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+}
+
+a.done('packagePlatform');

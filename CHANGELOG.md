@@ -79,9 +79,20 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 - `test/t/rebase.js` et `test/t/rebaseUi.js` : rebase créé par un vrai
   `git rebase`, sens des marqueurs, cas « commit suivant en conflit », message
   conservé, bouton proposé par le refus de push, journal.
+- **Un seul script construit les deux paquets** (`bash scripts/package-platform.sh`,
+  ou `npm run package:platform`) : sans argument il demande le registre, sinon
+  `--ovsx` / `--marketplace`. Le nom technique exigé par le Marketplace
+  Microsoft (`github-compagnon`, `github-companion` y étant déjà pris) n'est
+  écrit que dans une copie jetable du projet : le `package.json` du dépôt garde
+  son nom d'origine, et un packaging interrompu ne laisse rien à nettoyer.
+- `test/t/packagePlatform.js` : le script, l'absence de namespace figé, les deux
+  noms valides, et — si `vsce` est installé — un paquet Marketplace réellement
+  construit dont le manifeste embarqué porte bien `github-compagnon`.
 
 ### Corrigé
 
+- `.liibe/` (état local d'un outil de développement) partait dans le `.vsix`
+  livré aux utilisateurs : il est maintenant exclu du dépôt **et** du paquet.
 - Un push lancé alors que le cloud avait avancé était refusé par git **après**
   l'envoi tenté, avec un message technique (_non-fast-forward_). L'écart est
   désormais constaté **avant**, et l'issue proposée ne demande plus de lire un

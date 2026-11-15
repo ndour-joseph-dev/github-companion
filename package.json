@@ -139,7 +139,8 @@
     "test": "bash test/run-all.sh",
     "test:coverage": "GC_COVERAGE=1 bash test/run-all.sh",
     "package": "vsce package",
-    "publish:ovsx": "bash scripts/publish-ovsx.sh"
+    "publish:ovsx": "bash scripts/publish-ovsx.sh",
+    "package:platform": "bash scripts/package-platform.sh"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
