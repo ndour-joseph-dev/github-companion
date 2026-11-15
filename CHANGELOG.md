@@ -6,6 +6,11 @@ respectent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [0.0.16] - 2026-11-15
+
+Le push ne part plus sur une croyance, la résolution des conflits couvre aussi
+le rebase, et le paquet sait viser les deux registres.
+
 ### Modifié
 
 - **Le push interroge le cloud avant d'envoyer** (`git fetch` puis `git push`) :

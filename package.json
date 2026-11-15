@@ -2,7 +2,7 @@
   "name": "github-companion",
   "displayName": "GitHub Companion",
   "description": "Gère ton projet GitHub (création de repo, commit, push) via des boutons groupés — sans automatisation cachée, avec transparence totale sur les commandes exécutées.",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "publisher": "joseph-dev",
   "license": "MIT",
   "author": {
